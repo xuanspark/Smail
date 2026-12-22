@@ -1305,6 +1305,12 @@
       margin-top: 16px;
     }
 
+    .settings-content-viewport .form-group > .settings-field-hint {
+      grid-column: 2;
+      margin-top: -2px;
+      padding-bottom: 4px;
+    }
+
     .settings-content-viewport .table-container {
       border-color: #dbe3ed;
       border-radius: 8px;
@@ -1392,6 +1398,134 @@
       box-shadow: none;
     }
 
+    .settings-field-hint {
+      margin-top: 5px;
+      color: var(--pm-text-muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .security-email-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .security-email-field {
+      min-width: 0;
+    }
+
+    .security-email-field label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .security-email-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      padding-bottom: 1px;
+    }
+
+    .security-email-actions .btn {
+      min-width: 78px;
+      white-space: nowrap;
+    }
+
+    .security-key-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .security-key-header .section-desc {
+      margin-top: 4px;
+    }
+
+    .user-directory-layout {
+      display: grid;
+      grid-template-columns: 184px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .user-directory-sidebar {
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-sm);
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .user-directory-sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 0 2px 8px;
+      border-bottom: 1px solid var(--pm-border-color);
+      color: var(--pm-text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .user-directory-sidebar .nav-single-item {
+      min-height: 34px;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .user-directory-main {
+      min-width: 0;
+    }
+
+    .user-directory-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .user-directory-summary {
+      color: var(--pm-text-secondary);
+      font-size: 12px;
+    }
+
+    .user-directory-table table {
+      min-width: 820px;
+      table-layout: fixed;
+    }
+
+    .user-directory-table th,
+    .user-directory-table td {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-directory-table .user-account-cell {
+      font-weight: 600;
+    }
+
+    .user-directory-table .user-status-cell {
+      min-width: 86px;
+    }
+
+    .user-directory-table .user-actions-cell {
+      white-space: nowrap;
+    }
+
+    .modal-field-hint {
+      margin-top: 5px;
+      color: var(--pm-text-muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
     @media (max-width: 900px) {
       .settings-content-viewport {
         padding: 18px 16px 40px;
@@ -1405,6 +1539,28 @@
         grid-template-columns: 1fr;
         gap: 6px;
         padding: 10px 0;
+      }
+
+      .settings-content-viewport .form-group > .settings-field-hint {
+        grid-column: 1;
+      }
+
+      .security-email-layout,
+      .user-directory-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .security-email-actions {
+        padding-bottom: 0;
+      }
+
+      .security-email-actions .btn {
+        flex: 1;
+      }
+
+      .user-directory-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
       }
     }
   </style>
@@ -1423,7 +1579,7 @@
       </div>
 
       <div class="aside-search">
-        <input type="text" class="aside-search-input" placeholder="🔍 全文搜索邮件或联系人...">
+        <input type="text" class="aside-search-input" value="" aria-label="全文搜索邮件或联系人">
       </div>
 
       <div class="folder-nav">
@@ -1490,7 +1646,7 @@
             <span>⚙️</span>
             <span>系统设置</span>
           </div>
-          <span class="app-version-badge">V2.14.0</span>
+          <span class="app-version-badge">V2.14.1</span>
         </button>
       </div>
     </aside>
@@ -1655,7 +1811,7 @@
       <div class="modal-body" id="modalBodyContent">
         <div class="form-group">
           <label>对外发信人显示别名</label>
-          <input type="text" id="editNotifAlias" class="form-control" value="123" placeholder="如：客服通知团队">
+          <input type="text" id="editNotifAlias" class="form-control" value="系统通知">
         </div>
         <div class="form-group">
           <label>SMTP 授权访问密钥 / 密码</label>
@@ -2074,7 +2230,8 @@
             </div>
             <div class="form-group">
               <label>发信显示名称</label>
-              <input type="text" class="form-control" value="Smail 平台总管理员" placeholder="请输入 1～20 个字符" />
+              <input type="text" class="form-control" value="Smail 平台总管理员" maxlength="20" />
+              <div class="settings-field-hint">邮件收件人看到的发件人名称，长度限制为 1～20 个字符。</div>
             </div>
             <button class="btn btn-primary" onclick="alert('个人资料保存成功')">保存资料设置</button>
           </div>
@@ -2137,15 +2294,18 @@
             </div>
             <div class="form-group">
               <label>当前登录密码</label>
-              <input type="password" class="form-control" placeholder="请输入当前旧密码" />
+              <input type="password" class="form-control" autocomplete="current-password" />
+              <div class="settings-field-hint">请输入当前账号密码，提交后服务端会校验身份。</div>
             </div>
             <div class="form-group">
               <label>新登录密码</label>
-              <input type="password" class="form-control" placeholder="请输入新密码（建议包含大小写字母、数字及特殊字符）" />
+              <input type="password" class="form-control" autocomplete="new-password" />
+              <div class="settings-field-hint">至少 8 位，建议同时包含大小写字母、数字和特殊字符。</div>
             </div>
             <div class="form-group">
               <label>再次输入确认新密码</label>
-              <input type="password" class="form-control" placeholder="请再次输入新密码" />
+              <input type="password" class="form-control" autocomplete="new-password" />
+              <div class="settings-field-hint">再次输入新密码，系统会在提交前校验两次输入是否一致。</div>
             </div>
             <button class="btn btn-primary" onclick="alert('密码修改成功，请牢记新密码')">更新登录密码</button>
           </div>
@@ -2160,21 +2320,26 @@
               </div>
               
             </div>
-            <div class="form-group">
-              <label>当前绑定外部安全邮箱</label>
-              <div style="display: flex; gap: 10px;">
+            <div class="security-email-layout">
+              <div class="security-email-field">
+                <label>当前绑定外部安全邮箱 <span class="badge badge-success">已验证</span></label>
                 <input type="email" class="form-control" value="backup_admin@163.com" disabled />
+                <div class="settings-field-hint">用于找回管理员账号和接收高风险操作验证通知。</div>
+              </div>
+              <div class="security-email-actions">
                 <button class="btn btn-outline" onclick="alert('解绑申请已发送验证码')">解绑</button>
                 <button class="btn btn-primary" onclick="alert('打开更换安全邮箱弹窗')">更换邮箱</button>
               </div>
             </div>
 
             <div style="margin-top: 24px; border-top: 1px dashed var(--pm-border-color); padding-top: 16px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary);">安全密钥 (WebAuthn / FIDO2)</span>
+              <div class="security-key-header">
+                <div>
+                  <div style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary);">安全密钥 (WebAuthn / FIDO2)</div>
+                  <div class="section-desc">当前已登记 2 个登录凭据，可单独注销失效设备。</div>
+                </div>
                 <span class="badge badge-primary">已启用免密/强校验</span>
               </div>
-              <p class="section-desc">支持通过平台生物识别（Windows Hello / Touch ID）或物理硬件密钥（YubiKey）直接安全校验登录。</p>
               <div class="table-container" style="margin: 12px 0;">
                 <table>
                   <thead>
@@ -2224,9 +2389,10 @@
                 <div class="form-group">
                   <label>输入手机 Authenticator 上的 6 位实时验证码以完成校验</label>
                   <div style="display: flex; gap: 10px;">
-                    <input type="text" class="form-control" placeholder="6 位纯数字验证码" style="width: 200px;" maxlength="6" />
+                    <input type="text" class="form-control" value="" inputmode="numeric" autocomplete="one-time-code" style="width: 200px;" maxlength="6" aria-label="6 位纯数字验证码" />
                     <button class="btn btn-primary" onclick="alert('TOTP 验证通过并已激活')">验证并激活两步认证</button>
                   </div>
+                  <div class="settings-field-hint">验证码不会保存到页面，输入后仅用于本次激活校验。</div>
                 </div>
               </div>
             </div>
@@ -2309,7 +2475,8 @@
       document.getElementById('modalBodyContent').innerHTML = `
         <div class="form-group">
           <label>指定设备或客户端名称标识</label>
-          <input type="text" id="newClientNameInput" class="form-control" placeholder="例如：iPhone 工作邮箱 / iPad Pro Outlook" />
+          <input type="text" id="newClientNameInput" class="form-control" value="" />
+          <div class="modal-field-hint">用于区分授权设备，建议填写“设备名称 + 邮件客户端”。</div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
           <button class="btn btn-outline btn-sm" onclick="document.getElementById('newClientNameInput').value='iPhone 自带邮件'">iPhone 邮件</button>
@@ -2424,15 +2591,18 @@
       document.getElementById('modalBodyContent').innerHTML = `
         <div class="form-group">
           <label>通知发信邮箱账号</label>
-          <input type="email" id="modalNotifEmail" class="form-control" placeholder="如：alert-bot@vcer.cn" />
+          <input type="email" id="modalNotifEmail" class="form-control" value="" autocomplete="email" />
+          <div class="modal-field-hint">请输入用于 SMTP 发信的完整邮箱账号。</div>
         </div>
         <div class="form-group">
           <label>业务系统用途名称</label>
-          <input type="text" id="modalNotifName" class="form-control" placeholder="如：自动化安全告警中心" />
+          <input type="text" id="modalNotifName" class="form-control" value="" />
+          <div class="modal-field-hint">用于在通知账号列表中识别业务来源。</div>
         </div>
         <div class="form-group">
           <label>发信人对外显示别名</label>
-          <input type="text" id="modalNotifAlias" class="form-control" placeholder="如：云登监控小助手" />
+          <input type="text" id="modalNotifAlias" class="form-control" value="" />
+          <div class="modal-field-hint">收件人看到的发件人名称；留空时使用“系统邮件”。</div>
         </div>
       `;
       document.getElementById('modalConfirmBtn').onclick = () => {
@@ -2463,7 +2633,8 @@
       document.getElementById('modalBodyContent').innerHTML = `
         <div class="form-group">
           <label>对外发信人显示别名</label>
-          <input type="text" id="editNotifAlias" class="form-control" value="${acc.sender_alias || ''}" placeholder="如：客服通知团队" />
+          <input type="text" id="editNotifAlias" class="form-control" value="${acc.sender_alias || ''}" />
+          <div class="modal-field-hint">修改后仅影响新发送邮件的显示名称。</div>
         </div>
         <div class="form-group">
           <label>SMTP 授权访问密钥 / 密码</label>
@@ -2590,7 +2761,8 @@
       document.getElementById('modalBodyContent').innerHTML = `
         <div class="form-group">
           <label>规则名称</label>
-          <input type="text" id="ruleNameInput" class="form-control" placeholder="例如：合同发票自动归集" />
+          <input type="text" id="ruleNameInput" class="form-control" value="" />
+          <div class="modal-field-hint">给规则起一个便于管理和审计的名称。</div>
         </div>
         <div class="form-group">
           <label>执行动作</label>
@@ -2603,7 +2775,8 @@
         </div>
         <div class="form-group">
           <label>触发匹配条件</label>
-          <input type="text" id="ruleCondInput" class="form-control" placeholder="主题包含 [对账单] 且 发件人来自 @finance.com" />
+          <input type="text" id="ruleCondInput" class="form-control" value="" />
+          <div class="modal-field-hint">填写主题、发件人或域名匹配条件；留空表示不限制条件。</div>
         </div>
       `;
       document.getElementById('modalConfirmBtn').onclick = () => {
@@ -2639,7 +2812,7 @@
           <div class="section-card-header">
             <div>
               <div class="section-title">👥 企业用户与组织分组</div>
-              <div class="section-desc">左侧专设分组管理树，右侧享受 100% 宽屏视野，账号、角色、外部邮箱与操作列平铺无横向滚动条。</div>
+              <div class="section-desc">左侧按部门筛选账号，右侧展示角色、备用邮箱、账号状态和安全码配置。</div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
               
@@ -2648,11 +2821,11 @@
           </div>
 
           <!-- 双栏布局：左侧分组树 + 右侧大表 -->
-          <div style="display: grid; grid-template-columns: 200px 1fr; gap: 20px;">
+          <div class="user-directory-layout">
             <!-- 左侧分组栏 -->
-            <div style="border: 1px solid var(--pm-border-color); border-radius: var(--pm-radius-sm); padding: 12px; background: #f8fafc; height: fit-content;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--pm-border-color);">
-                <span style="font-size: 13px; font-weight: 700; color: var(--pm-text-secondary);">部门分组</span>
+            <div class="user-directory-sidebar">
+              <div class="user-directory-sidebar-header">
+                <span>部门分组</span>
                 <button class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 11px;" onclick="alert('新建分组')">+ 分组</button>
               </div>
               <div style="display: flex; flex-direction: column; gap: 3px;">
@@ -2676,24 +2849,29 @@
             </div>
 
             <!-- 右侧自适应大表 -->
-            <div>
-              <div class="table-container">
+            <div class="user-directory-main">
+              <div class="user-directory-toolbar">
+                <span class="user-directory-summary">当前显示 <strong>${filtered.length}</strong> 个账号，共 ${state.users.length} 个账号</span>
+                <span class="settings-field-hint" style="margin: 0;">账号状态、角色和安全码均来自当前用户数据</span>
+              </div>
+              <div class="table-container user-directory-table">
                 <table>
                   <thead>
                     <tr>
-                      <th style="min-width: 170px;">用户邮箱账号</th>
-                      <th style="min-width: 110px;">姓名 / 昵称</th>
-                      <th style="min-width: 110px;">所属分组</th>
-                      <th style="min-width: 110px;">角色权限</th>
-                      <th style="min-width: 180px;">外部备用邮箱</th>
-                      <th style="min-width: 90px;">安全码</th>
-                      <th style="text-align: right; min-width: 120px;">操作</th>
+                      <th style="width: 20%;">用户邮箱账号</th>
+                      <th style="width: 12%;">姓名 / 昵称</th>
+                      <th style="width: 13%;">所属分组</th>
+                      <th style="width: 13%;">角色权限</th>
+                      <th style="width: 17%;">外部备用邮箱</th>
+                      <th style="width: 10%;">账号状态</th>
+                      <th style="width: 10%;">安全码</th>
+                      <th style="width: 120px; text-align: right;">操作</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${filtered.map(u => `
                       <tr>
-                        <td><strong>${u.account}</strong></td>
+                        <td class="user-account-cell" title="${u.account}">${u.account}</td>
                         <td>${u.name}</td>
                         <td><span class="badge badge-primary">${u.group}</span></td>
                         <td>
@@ -2703,9 +2881,10 @@
                             ? '<span class="badge badge-warning">管理员</span>' 
                             : '<span class="badge badge-success">普通用户</span>'}
                         </td>
-                        <td>${u.email}</td>
+                        <td title="${u.email}">${u.email}</td>
+                        <td class="user-status-cell"><span class="badge ${u.status === '已启用' ? 'badge-success' : 'badge-warning'}">${u.status}</span></td>
                         <td><span style="font-size:12px; color:${u.code === '已配置' ? '#16a34a' : '#94a3b8'};">● ${u.code}</span></td>
-                        <td style="text-align: right;">
+                        <td class="user-actions-cell" style="text-align: right;">
                           <button class="btn btn-outline btn-sm" onclick="alert('编辑用户')">编辑</button>
                           <button class="btn btn-outline btn-sm" onclick="alert('重置密码')">改密</button>
                         </td>
@@ -2732,13 +2911,15 @@
         <div class="form-group">
           <label>邮箱前缀 (如 alex)</label>
           <div style="display: flex; align-items: center; gap: 6px;">
-            <input type="text" id="newAccUser" class="form-control" placeholder="用户名" />
+            <input type="text" id="newAccUser" class="form-control" value="" autocomplete="username" />
             <span>@example.com</span>
           </div>
+          <div class="modal-field-hint">仅填写 @example.com 前面的账号部分，例如 dev.support。</div>
         </div>
         <div class="form-group">
           <label>真实姓名</label>
-          <input type="text" id="newAccName" class="form-control" placeholder="如：李明" />
+          <input type="text" id="newAccName" class="form-control" value="" autocomplete="name" />
+          <div class="modal-field-hint">用于通讯录和邮件列表显示；留空时使用“新成员”。</div>
         </div>
         <div class="form-group">
           <label>所属分组部门</label>
@@ -2877,7 +3058,8 @@
                 <div style="max-width: 500px;">
                   <div class="form-group">
                     <label>Webhook 机器人回调地址 (URL)</label>
-                    <input type="text" class="form-control" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
+                    <input type="url" class="form-control" value="" autocomplete="url" />
+                    <div class="settings-field-hint">填写企业微信机器人提供的完整 Webhook 地址。</div>
                   </div>
                   <div class="form-group">
                     <label>通知触发频率限制</label>
@@ -2917,7 +3099,7 @@
           <!-- 顶部快捷添加条 -->
           <div style="display: flex; gap: 10px; align-items: center; background: #f8fafc; padding: 12px 14px; border: 1px solid var(--pm-border-color); border-radius: 8px; margin-bottom: 16px;">
             <span style="font-size: 13px; font-weight: 700; color: var(--pm-text-primary); white-space: nowrap;">+ 快捷添加发信人：</span>
-            <input type="text" id="quickBwEmail" class="form-control" style="flex: 1;" placeholder="输入邮箱地址或域名 (如 partner@company.com 或 *@spam-ads.com)" />
+            <input type="text" id="quickBwEmail" class="form-control" style="flex: 1;" value="" aria-label="发件人地址或规则域名" />
             <select id="quickBwType" class="form-control" style="width: 140px;">
               <option value="white">🟢 信任白名单</option>
               <option value="black">🔴 拦截黑名单</option>
@@ -2932,7 +3114,7 @@
               <button class="btn ${state.bwTab === 'white' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchBwTab('white')">信任白名单 (${state.bwList.filter(x => x.type === 'white').length})</button>
               <button class="btn ${state.bwTab === 'black' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchBwTab('black')">拦截黑名单 (${state.bwList.filter(x => x.type === 'black').length})</button>
             </div>
-            <input type="text" class="form-control" style="width: 200px; height: 30px;" placeholder="🔍 快速检索名单..." />
+            <input type="text" class="form-control" style="width: 200px; height: 30px;" value="" aria-label="快速检索名单" />
           </div>
 
           <div class="table-container">
@@ -3021,7 +3203,7 @@
             <div style="display: flex; gap: 8px; align-items: center;">
               <input type="text" class="form-control" style="width: 260px; height: 32px;" value="2026-10-20 00:00 至 2026-10-21 23:59" />
               <button class="btn btn-outline btn-sm" onclick="alert('已重新圈定最近 24 小时')">最近 24 小时</button>
-              <input type="text" class="form-control" style="width: 140px; height: 32px;" placeholder="操作者 / 账号" />
+              <input type="text" class="form-control" style="width: 140px; height: 32px;" value="" aria-label="操作者或账号" />
             </div>
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-primary btn-sm" onclick="alert('正在执行全量日志索引检索...')">🔍 检索</button>
