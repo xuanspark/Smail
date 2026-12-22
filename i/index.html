@@ -1762,7 +1762,7 @@
             <span>⚙️</span>
             <span>系统设置</span>
           </div>
-          <span class="app-version-badge">V2.14.2</span>
+          <span class="app-version-badge">V2.14.3</span>
         </button>
       </div>
     </aside>
@@ -2123,8 +2123,18 @@
     function toggleGroup(groupId) {
       const g = menuTree.find(x => x.id === groupId);
       if (g) {
-        g.expanded = !g.expanded;
+        const shouldActivateGroup = state.activeGroup !== groupId;
+        if (shouldActivateGroup) {
+          state.activeGroup = groupId;
+          state.activeSub = g.children && g.children.length > 0 ? g.children[0].id : '';
+          g.expanded = true;
+        } else {
+          g.expanded = !g.expanded;
+        }
         renderNav();
+        if (shouldActivateGroup) {
+          renderViewport();
+        }
       }
     }
 
@@ -3472,7 +3482,7 @@
                 </select>
               </div>
               <button class="btn btn-primary" onclick="saveConfigSection('base')">保存基础配置</button>
-              <span id="configSaveStatus" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
+              <span id="configSaveStatus-base" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
             </div>
           `
         },
@@ -3506,7 +3516,7 @@
                 </select>
               </div>
               <button class="btn btn-primary" onclick="saveConfigSection('mail')">保存邮件服务配置</button>
-              <span id="configSaveStatus" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
+              <span id="configSaveStatus-mail" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
             </div>
           `
         },
@@ -3547,6 +3557,7 @@
                 <button class="btn btn-primary" onclick="saveConfigSection('relay')">保存中继配置</button>
               </div>
               <div id="relayTestStatus" class="section-desc" style="margin-top: 10px;"></div>
+              <div id="configSaveStatus-relay" class="section-desc" style="margin-top: 6px;"></div>
             </div>
           `
         },
@@ -3582,6 +3593,7 @@
                 <button class="btn btn-primary" onclick="saveConfigSection('ssl')">保存 SSL 设置</button>
               </div>
               <div id="sslCertificateStatus" class="section-desc" style="margin-top: 10px;"></div>
+              <div id="configSaveStatus-ssl" class="section-desc" style="margin-top: 6px;"></div>
             </div>
           `
         },
@@ -3607,7 +3619,7 @@
       };
       const page = pages[sub] || pages.base;
       container.innerHTML = `
-        <div class="section-card">
+        <div class="section-card" data-config-page="${sub || 'base'}">
           <div class="section-card-header">
             <div>
               <div class="section-title">⚙️ ${page.title}</div>
@@ -3621,7 +3633,7 @@
 
     function saveConfigSection(section) {
       const labels = { base: '基础配置', mail: '邮件服务配置', relay: '中继配置', ssl: 'SSL 配置' };
-      const status = document.getElementById('configSaveStatus');
+      const status = document.getElementById(`configSaveStatus-${section}`);
       if (status) {
         status.textContent = `${labels[section] || '配置'}已保存`;
         status.style.color = '#059669';
