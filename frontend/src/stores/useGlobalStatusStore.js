@@ -15,7 +15,9 @@ const useGlobalStatusStore = defineStore("useGlobalStatusStore", {
             mobileDrawerVisible: false,
             settingsDrawerVisible: false,
             settingsActiveTab: "security",
-            securityActiveSection: "question",
+            settingsActiveSubSection: "profile",
+            securityActiveSection: "profile",
+            workspaceWidgets: null,
             authChecked: false,
             authLoading: false,
             authStatus: AUTH_STATUS.UNKNOWN,
@@ -89,7 +91,8 @@ const useGlobalStatusStore = defineStore("useGlobalStatusStore", {
         clear() {
             this.settingsDrawerVisible = false;
             this.settingsActiveTab = "security";
-            this.securityActiveSection = "question";
+            this.settingsActiveSubSection = "profile";
+            this.securityActiveSection = "profile";
             this.userInfos = {};
             this.pendingLogin = null;
             this.recoveryPromptDismissed = false;

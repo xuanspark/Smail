@@ -1,7 +1,6 @@
 ﻿import {EpMenu} from "vue-icons-plus/ep";
-import { Lock, Connection, Setting, FolderOpened, Filter, User, Grid, Document, Checked } from '@element-plus/icons-vue';
 
-import {computed, ref, onMounted, onUnmounted, defineAsyncComponent} from 'vue'
+import {computed, nextTick, ref, onMounted, onUnmounted, defineAsyncComponent} from 'vue'
 import SettingsPageStatus from '../SettingsPageStatus/SettingsPageStatus.vue'
 
 import lang from '../../../i18n/i18n';
@@ -9,6 +8,8 @@ import lang from '../../../i18n/i18n';
 import {useGlobalStatusStore} from "@/stores/useGlobalStatusStore";
 
 import BrandLogo from '../BrandLogo/BrandLogo.vue';
+
+import { SETTINGS_GROUPS } from '../SettingsNav/SettingsNav.js'
 
 // 分类首次打开时才下载页面，失败时保留可读提示，不能显示空白面板。
 const lazySettings = loader => defineAsyncComponent({
@@ -28,49 +29,78 @@ const UserManagement = lazySettings(() => import('../UserManagement/UserManageme
 const PluginSettings = lazySettings(() => import('../PluginSettings/PluginSettings.vue'))
 const SenderFilterManagement = lazySettings(() => import('../SenderFilterManagement/SenderFilterManagement.vue'))
 const LogSettings = lazySettings(() => import('../LogSettings/LogSettings.vue'))
+const WorkspaceWidgets = lazySettings(() => import('../WorkspaceWidgets/WorkspaceWidgets.vue'))
+
+// 一级分类到页面组件的映射；未列出的分类不渲染内容。
+const PAGE_COMPONENTS = {
+  security: SecuritySettings,
+  'third-party': ThirdPartyAuthorization,
+  'system-notification': SystemNotification,
+  config: ConfigSettings,
+  group: GroupSettings,
+  rule: RuleSettings,
+  users: UserManagement,
+  plugins: PluginSettings,
+  'sender-filter': SenderFilterManagement,
+  logs: LogSettings,
+  'workspace-widgets': WorkspaceWidgets
+}
 
 export function usePage() {
   const globalStatus = useGlobalStatusStore();
-  
+
   const userInfos = globalStatus.userInfos;
-  
+
   const isMobile = ref(window.innerWidth <= 768);
-  const isWideSettingsViewport = ref(window.innerWidth >= 1280);
+  const isFullscreen = ref(false);
 
   const handleResize = () => {
     isMobile.value = window.innerWidth <= 768;
-    isWideSettingsViewport.value = window.innerWidth >= 1280;
+    if (!isMobile.value) return;
+    isFullscreen.value = false;
   };
 
-  const useVerticalSettingsTabs = computed(() => !isMobile.value && isWideSettingsViewport.value);
+  const toggleFullscreen = () => {
+    if (isMobile.value) return;
+    isFullscreen.value = !isFullscreen.value;
+  };
 
   onMounted(() => {
     window.addEventListener('resize', handleResize);
   });
-  
+
   onUnmounted(() => {
     window.removeEventListener('resize', handleResize);
   });
 
-  const settingsMenu = computed(() => [
-    { key: 'security', label: lang.security, hint: '账号与登录保护', icon: Lock, component: SecuritySettings, capability: 'password.change_own' },
-    { key: 'third-party', label: '邮件客户端', hint: '当前账号协议授权', icon: Connection, component: ThirdPartyAuthorization, capability: 'user.read' },
-    { key: 'system-notification', label: '系统通知发信', hint: '逐账号授权，仅发信', icon: Connection, component: SystemNotification, capability: 'user.read' },
-    { key: 'config', label: '配置管理', hint: '服务与运行配置', icon: Setting, component: ConfigSettings, capability: 'config.read' },
-    { key: 'group', label: lang.group_settings, hint: '邮箱分组管理', icon: FolderOpened, component: GroupSettings, capability: 'user.read' },
-    { key: 'rule', label: lang.rule_setting, hint: '邮件处理规则', icon: Filter, component: RuleSettings, capability: 'user.read' },
-    { key: 'users', label: lang.user_management, hint: '账号与权限管理', icon: User, component: UserManagement, capability: 'user.manage' },
-    { key: 'plugins', label: lang.plugin_settings, hint: '扩展功能管理', icon: Grid, component: PluginSettings, capability: 'plugin.read' },
-    { key: 'sender-filter', label: '黑白名单', hint: '发件人信任与拦截', icon: Checked, component: SenderFilterManagement, capability: 'user.read' },
-    { key: 'logs', label: '日志', hint: '操作、收发信与运行记录', icon: Document, component: LogSettings, capability: 'audit.read' },
-  ].filter(item => {
-    if (globalStatus.userInfos?.securitySetupRequired && item.key !== 'security') return false
-    // 日志数据范围由服务端强制过滤；菜单只决定入口是否可见。
-    return globalStatus.hasCapability(item.capability) ||
-      (item.key === 'plugins' && globalStatus.hasCapability('plugin.read_global'))
-  }))
+  const visibleGroup = group => {
+    if (globalStatus.userInfos?.securitySetupRequired && group.key !== 'security') return false
+    if (!group.capability) return true
+    return globalStatus.hasCapability(group.capability) ||
+      (group.key === 'plugins' && globalStatus.hasCapability('plugin.read_global'))
+  }
 
-  const activeSettings = computed(() => settingsMenu.value.find(item => item.key === globalStatus.settingsActiveTab))
+  const settingsMenu = computed(() => SETTINGS_GROUPS
+    .filter(visibleGroup)
+    .filter(group => Boolean(PAGE_COMPONENTS[group.key]))
+    .map(group => ({
+      key: group.key,
+      label: group.label,
+      hint: group.hint,
+      children: group.children || [],
+      component: PAGE_COMPONENTS[group.key]
+    })))
+
+  const activeSettings = computed(() => settingsMenu.value
+    .find(item => item.key === globalStatus.settingsActiveTab))
+
+  // 面包屑第二段显示当前二级分类名称，单一分类不显示。
+  const activeSubLabel = computed(() => {
+    const group = activeSettings.value
+    if (!group?.children?.length) return ''
+    return group.children.find(sub => sub.id === globalStatus.settingsActiveSubSection)?.label || ''
+  })
+
   const settingsPages = new Map()
   const setSettingsPage = (key, instance) => {
     if (instance) settingsPages.set(key, instance)
@@ -88,6 +118,27 @@ export function usePage() {
   }
   const closeSettings = async done => {
     if (await beforeSettingsLeave()) done()
+  }
+
+  const handleSettingsNavigate = async ({ group, sub, section }) => {
+    if (group === globalStatus.settingsActiveTab && !sub) return
+    if (!await beforeSettingsLeave()) return
+    globalStatus.settingsActiveTab = group
+    globalStatus.settingsActiveSubSection = sub || ''
+    // 安全模块的选中项由 securityActiveSection 驱动，需要单独同步。
+    if (group === 'security' && section) {
+      globalStatus.securityActiveSection = section
+    }
+    await nextTick()
+    const pageInstance = settingsPages.get(group)
+    const target = section || sub
+    if (pageInstance && target) {
+      if (typeof pageInstance.selectSection === 'function') {
+        pageInstance.selectSection(target)
+      } else if (typeof pageInstance.handleSubNavigate === 'function') {
+        pageInstance.handleSubNavigate(target)
+      }
+    }
   }
 
   return {
@@ -108,13 +159,16 @@ export function usePage() {
     globalStatus,
     userInfos,
     isMobile,
-    useVerticalSettingsTabs,
+    isFullscreen,
     handleResize,
+    toggleFullscreen,
     settingsMenu,
     activeSettings,
+    activeSubLabel,
     setSettingsPage,
     beforeSettingsLeave,
-    closeSettings
+    closeSettings,
+    handleSettingsNavigate
   }
 }
 

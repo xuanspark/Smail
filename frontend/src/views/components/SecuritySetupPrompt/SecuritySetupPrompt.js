@@ -32,6 +32,7 @@ export function usePage() {
       if (!section) return
       globalStatus.securityActiveSection = section
       globalStatus.settingsActiveTab = 'security'
+      globalStatus.settingsActiveSubSection = section
       globalStatus.settingsDrawerVisible = true
       return
     }
@@ -47,6 +48,7 @@ export function usePage() {
       if (section) {
         globalStatus.securityActiveSection = section
         globalStatus.settingsActiveTab = 'security'
+        globalStatus.settingsActiveSubSection = section
         globalStatus.settingsDrawerVisible = true
       }
     } catch (failure) {

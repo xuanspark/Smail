@@ -3,13 +3,7 @@
     <div
       class="security-workspace"
     >
-      <SettingsSubmenu
-        title="安全设置"
-        :items="sectionOptions"
-        :model-value="selectedSection"
-        @select="selectSection"
-      />
-
+      <!-- 二级导航已由设置抽屉右侧分类树承担，内容区不再重复渲染 -->
       <div class="security-main">
     <ProfileSettings v-if="selectedSection === 'profile'" />
     <GlobalSecurityPolicy
@@ -176,7 +170,6 @@
 import { usePage } from './SecuritySettings.js'
 import ProfileSettings from './ProfileSettings/ProfileSettings.vue'
 import TOTPSettings from './TOTPSettings/TOTPSettings.vue'
-import SettingsSubmenu from '../SettingsSubmenu/SettingsSubmenu.vue'
 import GlobalSecurityPolicy from './GlobalSecurityPolicy/GlobalSecurityPolicy.vue'
 import ExternalEmailBindingDialog from './ExternalEmailBindingDialog/ExternalEmailBindingDialog.vue'
 

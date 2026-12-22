@@ -11,16 +11,16 @@
         </router-link>
       </div>
     </div>
-    
+
     <div class="header-right">
     </div>
 
   </div>
 
-  <!-- 设置抽屉保留右侧导航，一级分类不影响内部标签页。 -->
+  <!-- 设置抽屉：主内容视口在左，系统设置分类导航固定在右 -->
   <el-drawer
     v-model="globalStatus.settingsDrawerVisible"
-    :size="isMobile ? '100%' : '50%'"
+    :size="isMobile ? '100%' : '76%'"
     :title="lang.settings"
     :class="['settings-drawer', isMobile ? 'settings-drawer-mobile' : 'settings-drawer-desktop']"
     :with-header="true"
@@ -32,41 +32,40 @@
         <h2 :id="titleId">{{ lang.settings }}</h2>
         <span class="settings-location" aria-live="polite">
           <span aria-hidden="true">/</span>
-          {{ activeSettings?.label }}
+          {{ activeSettings?.label || '未选择分类' }}
+          <template v-if="activeSubLabel">
+            <span aria-hidden="true">/</span>
+            {{ activeSubLabel }}
+          </template>
         </span>
+        <button
+          type="button"
+          class="settings-fullscreen-btn"
+          :aria-label="isFullscreen ? '还原设置窗口' : '全屏显示设置窗口'"
+          :title="isFullscreen ? '还原' : '全屏'"
+          @click="toggleFullscreen"
+        >
+          {{ isFullscreen ? '⤡' : '⛶' }}
+        </button>
       </div>
     </template>
-    <el-tabs
-      v-model="globalStatus.settingsActiveTab"
-      :tab-position="useVerticalSettingsTabs ? 'right' : 'top'"
-      :class="['settings-tabs', useVerticalSettingsTabs ? 'settings-tabs-vertical' : 'settings-tabs-top']"
-      :before-leave="beforeSettingsLeave"
-    >
-      <el-tab-pane
-        v-for="item in settingsMenu"
-        :key="item.key"
-        :name="item.key"
-        :label="item.label"
-        lazy
-      >
-        <template #label>
-          <span class="settings-category">
-            <el-icon class="settings-category-icon" aria-hidden="true">
-              <component :is="item.icon" />
-            </el-icon>
-            <span class="settings-category-copy">
-              <span class="settings-category-label">{{ item.label }}</span>
-              <span class="settings-category-hint" aria-hidden="true">{{ item.hint }}</span>
-            </span>
-          </span>
-        </template>
-        <component
-          v-if="globalStatus.settingsDrawerVisible && globalStatus.settingsActiveTab === item.key"
-          :is="item.component"
-          :ref="instance => setSettingsPage(item.key, instance)"
-        />
-      </el-tab-pane>
-    </el-tabs>
+
+    <div class="settings-drawer-layout" :class="{ 'is-fullscreen': isFullscreen }">
+      <!-- 主设置内容区 -->
+      <div class="settings-content-viewport custom-scrollbar">
+        <keep-alive>
+          <component
+            v-if="globalStatus.settingsDrawerVisible && activeSettings?.component"
+            :is="activeSettings.component"
+            :key="activeSettings.key"
+            :ref="instance => setSettingsPage(activeSettings.key, instance)"
+          />
+        </keep-alive>
+      </div>
+
+      <!-- 右侧统一分类导航 -->
+      <SettingsNav @navigate="handleSettingsNavigate" />
+    </div>
   </el-drawer>
 </template>
 
@@ -75,18 +74,20 @@ import {
   usePage,
   EpMenu,
   BrandLogo,
-  } from './HomeHeader.js'
+} from './HomeHeader.js'
+import SettingsNav from '../SettingsNav/SettingsNav.vue'
 
 const {
   globalStatus,
   isMobile,
-  useVerticalSettingsTabs,
+  isFullscreen,
   lang,
-  settingsMenu,
   activeSettings,
+  activeSubLabel,
   closeSettings,
-  beforeSettingsLeave,
-  setSettingsPage
+  setSettingsPage,
+  handleSettingsNavigate,
+  toggleFullscreen
 } = usePage()
 </script>
 

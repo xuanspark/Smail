@@ -328,6 +328,7 @@ func UserList(ctx *context.Context, w http.ResponseWriter, req *http.Request) {
 	}
 	response.NewSuccessResponse(map[string]any{
 		"current_page": reqData.CurrentPage,
+		"total":        totalNum,
 		"total_page":   cast.ToInt(math.Ceil(cast.ToFloat64(totalNum) / cast.ToFloat64(reqData.PageSize))),
 		"list":         items,
 	}).FPrint(w)

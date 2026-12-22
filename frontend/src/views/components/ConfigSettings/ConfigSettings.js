@@ -28,7 +28,10 @@ const serviceLabels = {
 const sectionLabels = Object.fromEntries(sections.map(item => [item.value, item.label]))
 
 export function usePage(pageKey = 'base') {
-  const isConfigPage = sections.some(item => item.value === pageKey)
+  // 中继独立页复用 mail 分区数据，只展示 relay 分组，避免复制一整套保存流程。
+  const isRelayPage = pageKey === 'relay'
+  const isConfigPage = isRelayPage || sections.some(item => item.value === pageKey)
+  const pageGroupIds = isRelayPage ? ['relay'] : null
   const globalStatus = useGlobalStatusStore()
   const loading = ref(false)
   const availabilityError = ref('')
@@ -46,12 +49,14 @@ export function usePage(pageKey = 'base') {
     pendingRestart: [],
     degradedReasons: []
   })
-  const selectedSection = ref(isConfigPage ? pageKey : 'base')
+  const selectedSection = ref(isRelayPage ? 'mail' : isConfigPage ? pageKey : 'base')
   // 独立页面复用原配置分区的原子保存与候选保护，不丢弃其他页面的字段。
   const pluginPages = ['spam_block', 'telegram_push', 'wechat_push']
   const apiSection = () => pluginPages.includes(selectedSection.value) ? 'plugins'
     : ['mail_policy', 'security_policy'].includes(selectedSection.value) ? 'mail' : selectedSection.value
-  const currentSection = computed(() => sections.find(item => item.value === selectedSection.value) || sections[0])
+  const currentSection = computed(() => isRelayPage
+    ? { value: 'mail', label: 'STMP 中继配置' }
+    : sections.find(item => item.value === selectedSection.value) || sections[0])
   const sectionLoading = ref(false)
   let sectionRequestId = 0
   let disposed = false
@@ -804,6 +809,7 @@ export function usePage(pageKey = 'base') {
     pendingScopeHint,
     saveFlow, busy, showPendingRecovery, continuingSave,
     loading, availabilityError, working, status, stateLabel, stateTagType, sectionOptions: sections,
+    pageGroupIds,
     selectedSection, currentSection, sectionLoading, editorText, formConfig, formErrors, updateField, updateSecret,
     sectionError, saveError, sensitiveHint, secretField, secretValue, pluginSecretPage, pluginSecretStatus, savePluginSecret, hasConfigChanges,
     confirmed, savedGeneration, pendingCandidate, managePending, validationResult, canWrite, canRollback,

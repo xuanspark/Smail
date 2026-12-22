@@ -40,6 +40,7 @@ export function usePage() {
       if (!await beforeLeave() || disposed || !visible()) return
       selectedSection.value = value
       await nextTick()
+      pageHost.value?.closest('.settings-content-viewport')?.scrollTo({ top: 0 })
       pageHost.value?.closest('.el-tabs__content')?.scrollTo({ top: 0 })
       pageHost.value?.focus({ preventScroll: true })
     } finally {

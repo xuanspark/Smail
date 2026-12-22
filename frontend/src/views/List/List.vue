@@ -41,6 +41,8 @@
       </div>
     </div>
 
+    <WorkspaceBoard />
+
     <div class="list-content">
       <el-table height="100%"
                 ref="taskTableDataRef"
@@ -146,6 +148,7 @@
 
 <script setup>
 import { usePage, CircleCheck, Switch, Delete, View, Folder, EpArrowDownBold, EditPen, Warning, Check, Refresh } from './List.js'
+import WorkspaceBoard from '../components/WorkspaceBoard/WorkspaceBoard.vue'
 
 const {
   taskTableDataRef,

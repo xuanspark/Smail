@@ -47,32 +47,6 @@
   gap: 8px;
 }
 
-.settings-btn {
-  font-size: 22px;
-  color: var(--pm-text-secondary);
-  cursor: pointer;
-  padding: 8px;
-  border-radius: var(--pm-radius-md);
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.settings-btn:hover {
-  color: var(--pm-primary-color);
-  background-color: var(--el-color-primary-light-9);
-}
-
-.settings-tabs {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  --settings-accent: var(--pm-primary-color);
-}
-
 /* 抽屉由 Teleport 挂载，使用专属类限定，不能依赖祖先的作用域属性。 */
 :global(.settings-drawer.el-drawer) {
   right: 0;
@@ -106,201 +80,85 @@
 .settings-location {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 10px;
+  min-width: 0;
   color: var(--pm-text-secondary);
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .settings-location > span {
   color: var(--pm-text-muted);
 }
 
+.settings-fullscreen-btn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pm-border-color);
+  border-radius: 8px;
+  background: var(--pm-surface-solid);
+  color: var(--pm-text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.settings-fullscreen-btn:hover {
+  background: var(--pm-bg-hover);
+  color: var(--pm-text-primary);
+}
+
+.settings-fullscreen-btn:focus-visible {
+  outline: 2px solid var(--pm-primary-color);
+  outline-offset: -2px;
+}
+
+/* 抽屉主体：左内容视口 + 右分类导航，固定高度内各自滚动 */
 :global(.settings-drawer > .el-drawer__body) {
   display: flex;
   min-height: 0;
-  padding: 14px 16px;
+  padding: 0;
   overflow: hidden;
 }
 
-.settings-tabs > :deep(.el-tabs__header) {
-  flex: 0 0 clamp(188px, 22%, 232px);
-  min-width: 0;
-  max-height: 100%;
-  margin: 0 0 0 12px !important;
-  padding: 6px;
-  border: 1px solid var(--pm-border-color);
-  border-radius: var(--pm-radius-md);
-  background: var(--pm-bg-primary);
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__nav-wrap::after),
-.settings-tabs > :deep(.el-tabs__header .el-tabs__active-bar) {
-  display: none;
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__nav-wrap) {
-  margin: 0;
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__nav) {
-  border: 0;
-  width: 100%;
-  min-width: 0;
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__item) {
-  height: auto;
-  min-height: 52px;
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  margin: 2px 0;
-  padding: 8px !important;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  color: var(--pm-text-secondary);
-  text-align: left;
-  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__item:hover:not(.is-active)) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-hover);
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__item.is-active) {
-  color: #fff;
-  background: var(--pm-primary-color);
-  border-color: var(--pm-primary-color);
-  box-shadow: var(--pm-shadow-sm);
-}
-
-.settings-tabs > :deep(.el-tabs__header .el-tabs__item:focus-visible) {
-  outline: 2px solid var(--settings-accent);
-  outline-offset: -3px;
-  box-shadow: inset 0 0 0 4px var(--pm-surface-solid);
-}
-
-.settings-category {
+.settings-drawer-layout {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
   width: 100%;
-  flex-wrap: nowrap;
-}
-
-.settings-category-icon {
-  flex: none;
-  font-size: 18px;
-}
-
-.settings-category-copy {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 2px;
-  min-width: 0;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
-.settings-category-label {
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.settings-category-hint {
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.4;
-  opacity: .85;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.settings-tabs > :deep(.el-tabs__content) {
+.settings-content-viewport {
   flex: 1;
   min-width: 0;
-  padding-right: 4px;
-  overflow: auto;
+  height: 100%;
+  padding: 20px 24px 40px;
+  background: var(--pm-bg-primary);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
   container: settings-content / inline-size;
 }
-.settings-tabs.settings-tabs-top {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
 }
 
-.settings-tabs.settings-tabs-top > :deep(.el-tabs__header) {
-  flex: none;
-  width: 100%;
-  max-height: none;
-  margin: 0 0 12px !important;
-  padding: 4px;
-  border-radius: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-gutter: stable;
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.12);
 }
 
-.settings-tabs.settings-tabs-top > :deep(.el-tabs__header .el-tabs__nav-wrap) {
-  overflow: visible;
-}
-
-.settings-tabs.settings-tabs-top > :deep(.el-tabs__header .el-tabs__nav) {
-  display: flex;
-  width: max-content;
-  min-width: 100%;
-}
-
-.settings-tabs.settings-tabs-top > :deep(.el-tabs__header .el-tabs__item) {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: max-content;
-  min-height: 44px;
-  margin: 0 2px;
-  padding: 8px 12px !important;
-  border-radius: 8px;
-}
-
-.settings-tabs.settings-tabs-top .settings-category {
-  width: max-content;
-  min-width: max-content;
-}
-
-.settings-tabs.settings-tabs-top .settings-category-copy {
-  flex: 0 0 auto;
-  max-width: none;
-  overflow: visible;
-}
-
-.settings-tabs.settings-tabs-top .settings-category-label {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-.settings-tabs.settings-tabs-top .settings-category-hint {
-  display: none;
-}
-
-.settings-tabs.settings-tabs-top > :deep(.el-tabs__content) {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding-right: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .settings-tabs {
-    --settings-accent: var(--pm-primary-light-3);
-  }
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @media (max-width: 768px) {
@@ -322,11 +180,6 @@
     display: block;
   }
 
-  :global(.settings-drawer > .el-drawer__body) {
-    padding: 0 10px 10px;
-    overflow: auto;
-  }
-
   :global(.settings-drawer > .el-drawer__header) {
     padding: 18px 14px;
   }
@@ -338,30 +191,40 @@
     border-radius: 0;
   }
 
-  .settings-tabs > :deep(.el-tabs__header) {
-    flex: none;
-    max-height: none;
-    margin: 12px 0 16px !important;
-    padding: 4px;
-    border-radius: 14px;
+  :global(.settings-drawer > .el-drawer__body) {
+    overflow: hidden;
   }
 
-  .settings-tabs > :deep(.el-tabs__header .el-tabs__item) {
-    min-height: 44px;
-    margin: 0 2px;
-    padding: 8px 12px !important;
+  /* 窄屏改为上下布局：内容在上，分类导航在下 */
+  .settings-drawer-layout {
+    flex-direction: column-reverse;
   }
 
-  .settings-category-hint {
+  .settings-content-viewport {
+    padding: 16px;
+  }
+
+  .settings-fullscreen-btn {
     display: none;
   }
+}
 
-  .settings-tabs > :deep(.el-tabs__content) {
-    padding-right: 0;
-    overflow: visible;
-  }
+/* 安全与配置管理的二级菜单已由右侧分类导航接管，隐藏重复入口；
+   插件配置保留内容区自身的平铺主次树，不在此处隐藏。 */
+:global(.settings-drawer .security-workspace > .settings-submenu),
+:global(.settings-drawer .config-navigation) {
+  display: none !important;
+}
 
-  .settings-tabs {
-    overflow: visible;
-  }
+:global(.settings-drawer .security-workspace),
+:global(.settings-drawer .config-workspace) {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  width: 100% !important;
+}
+
+:global(.settings-drawer .security-main),
+:global(.settings-drawer .config-main) {
+  width: 100% !important;
+  max-width: 100% !important;
 }

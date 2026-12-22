@@ -58,6 +58,8 @@ func registerV1Routes(mux *http.ServeMux) {
 	registerV1MethodRoute(mux, "/api/v1/logout", "/api/logout", http.MethodPost, 4<<10, controllers.Logout)
 	registerV1MethodRoute(mux, "/api/v1/system/restart", "/api/v1/system/restart", http.MethodPost, 4<<10, controllers.RestartSmail)
 	registerV1MethodRoute(mux, "/api/v1/system/restart/preview", "/api/v1/system/restart/preview", http.MethodPost, 4<<10, controllers.PreviewRestartSmail)
+	// 工作台只读统计：按当前账号过滤，只返回计数与体积，不暴露正文或凭据。
+	registerV1MethodRoute(mux, "/api/v1/workspace/stats", "/api/v1/workspace/stats", http.MethodGet, 0, controllers.GetWorkspaceStats)
 
 	registerV1MethodRoute(mux, "/api/v1/group", "/api/group", http.MethodGet, 0, controllers.GetUserGroup)
 	registerV1MethodRoute(mux, "/api/v1/group/list", "/api/group/list", http.MethodGet, 0, controllers.GetUserGroupList)

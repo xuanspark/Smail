@@ -1,11 +1,11 @@
 <template>
   <div class="config-settings plugin-settings">
-    <div class="config-workspace">
-      <aside class="config-navigation">
+    <div class="plugin-workspace">
+      <aside class="plugin-navigation" aria-label="插件列表">
         <SettingsSubmenu
           v-if="sectionOptions.length"
-          title="插件配置"
-          caption="运行配置"
+          title="系统级插件"
+          caption="全局配置"
           :items="sectionOptions"
           :model-value="selectedSection"
           @select="selectSection"
@@ -30,7 +30,7 @@
           <el-button size="small" :loading="loading" @click="load">重试</el-button>
         </div>
       </aside>
-      <div ref="pageHost" class="config-main" :aria-label="activePage?.label" tabindex="-1">
+      <div ref="pageHost" class="plugin-main" :aria-label="activePage?.label" tabindex="-1">
         <PluginsConfig
           v-if="activePage?.kind === 'config'"
           :key="selectedSection"

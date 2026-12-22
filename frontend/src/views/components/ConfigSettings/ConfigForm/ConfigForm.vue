@@ -45,10 +45,16 @@ const props = defineProps({
   section: { type: String, required: true },
   config: { type: Object, required: true },
   errors: { type: Object, default: () => ({}) },
-  disabled: Boolean
+  disabled: Boolean,
+  // groupIds 非空时只渲染指定分组，用于「STMP 中继配置」这类单分组独立页面。
+  groupIds: { type: Array, default: null }
 })
 const emit = defineEmits(['change'])
-const groups = computed(() => getFieldGroups(props.section, props.config))
+const groups = computed(() => {
+  const all = getFieldGroups(props.section, props.config)
+  if (!props.groupIds?.length) return all
+  return all.filter(group => props.groupIds.includes(group.id))
+})
 
 </script>
 

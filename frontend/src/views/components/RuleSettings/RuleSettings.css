@@ -7,13 +7,33 @@
   gap: 14px;
 }
 
-.personal-rules {
-  min-width: 0;
+/* 规则分区标签：固定在顶部，切换时不改变表格高度 */
+.rule-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--pm-border-color);
+  border-radius: 10px;
+  background: var(--pm-bg-secondary);
 }
 
-.rule-mail-policy + .personal-rules {
-  padding-top: 14px;
-  border-top: 1px solid var(--pm-border-color);
+.rule-tabs :deep(.el-radio-button__inner) {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pm-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.rule-tabs :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+  background: var(--pm-primary-color);
+  color: #fff;
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.personal-rules {
+  min-width: 0;
 }
 
 .settings-header {

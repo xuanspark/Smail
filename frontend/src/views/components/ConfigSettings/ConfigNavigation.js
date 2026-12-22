@@ -2,6 +2,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useGlobalStatusStore } from '@/stores/useGlobalStatusStore'
 import BaseConfig from './BaseConfig/BaseConfig.vue'
 import EmailConfig from './EmailConfig/EmailConfig.vue'
+import RelayPage from './RelayConfig/RelayPage.vue'
 import SslConfig from './SslConfig/SslConfig.vue'
 import ConfigMaintenance from './ConfigMaintenance/ConfigMaintenance.vue'
 
@@ -13,7 +14,8 @@ export function useNavigation() {
   const switching = ref(false)
   const pages = [
     { value: 'base', label: '基础配置', component: BaseConfig },
-    { value: 'mail', label: '邮件服务', component: EmailConfig },
+    { value: 'mail', label: '邮件配置', component: EmailConfig },
+    { value: 'relay', label: 'STMP 中继配置', component: RelayPage },
     { value: 'ssl', label: 'SSL 配置', component: SslConfig }
   ]
   const tools = [
@@ -41,6 +43,7 @@ export function useNavigation() {
       if (!await beforeLeave() || !visible()) return
       selectedSection.value = value
       await nextTick()
+      pageHost.value?.closest('.settings-content-viewport')?.scrollTo({ top: 0 })
       pageHost.value?.closest('.el-tabs__content')?.scrollTo({ top: 0 })
       pageHost.value?.focus({ preventScroll: true })
     } finally {

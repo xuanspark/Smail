@@ -60,6 +60,7 @@
           <ConfigForm
             v-if="!sectionLoading && !sectionError"
             :section="selectedSection"
+            :group-ids="pageGroupIds"
             :config="formConfig"
             :errors="formErrors"
             :disabled="!canWrite || busy || !!pendingCandidate"
@@ -152,6 +153,7 @@ const {
   status,
   selectedSection,
   currentSection,
+  pageGroupIds,
   sectionLoading,
   formConfig,
   formErrors,

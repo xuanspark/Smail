@@ -5,7 +5,7 @@ import { compileFunction } from 'node:vm'
 import { computed, reactive, ref } from './vue.mjs'
 
 const source = readFileSync(new URL('../../frontend/src/views/components/ConfigSettings/ConfigNavigation.js', import.meta.url), 'utf8')
-const components = ['BaseConfig', 'EmailConfig', 'SslConfig', 'ConfigMaintenance']
+const components = ['BaseConfig', 'EmailConfig', 'RelayPage', 'SslConfig', 'ConfigMaintenance']
 const createNavigation = compileFunction(
   source.replace(/^import .*$/gm, '').replace('export function useNavigation', 'function useNavigation') + '\nreturn useNavigation()',
   ['computed', 'nextTick', 'ref', 'useGlobalStatusStore', ...components]
@@ -20,8 +20,8 @@ function fixture(capabilities = ['config.read']) {
 
 test('配置管理只保留服务配置与维护入口，不再包含插件菜单', async () => {
   const { page, allowed } = fixture()
-  assert.equal(new Set(page.sectionOptions.value.map(item => item.component)).size, 3)
-  assert.deepEqual(page.sectionOptions.value.map(item => item.value), ['base', 'mail', 'ssl'])
+  assert.equal(new Set(page.sectionOptions.value.map(item => item.component)).size, 4)
+  assert.deepEqual(page.sectionOptions.value.map(item => item.value), ['base', 'mail', 'relay', 'ssl'])
   for (const value of ['plugins', 'spam_block', 'telegram_push', 'wechat_push']) {
     await page.selectSection(value)
     assert.equal(page.selectedSection.value, 'base')

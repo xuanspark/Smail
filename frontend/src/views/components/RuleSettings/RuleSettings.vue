@@ -1,15 +1,31 @@
 <template>
 <div class="settings-card rule-settings-card">
+    <!-- 标签解耦：邮件全局策略与自动化收信规则分栏展示，避免同屏干扰 -->
+    <el-radio-group v-model="activeTab" class="rule-tabs" aria-label="规则分区">
+      <el-radio-button value="rules">自动化收信规则</el-radio-button>
+      <el-radio-button value="policy">邮件全局策略</el-radio-button>
+    </el-radio-group>
+
     <MailPolicySettings
       v-if="canReadGlobalPolicy"
+      v-show="activeTab === 'policy'"
       ref="mailPolicyPage"
       class="rule-mail-policy"
     />
+    <el-empty
+      v-if="activeTab === 'policy' && !canReadGlobalPolicy"
+      description="当前账号无权查看邮件全局策略"
+    />
 
-    <section class="personal-rules" aria-labelledby="personal-rules-title">
+    <section v-show="activeTab === 'rules'" class="personal-rules" aria-labelledby="personal-rules-title">
     <div class="settings-header">
-      <h3 id="personal-rules-title">{{ lang.auto_rules }}</h3>
-      <p class="settings-desc">{{ lang.auto_rules_desc }}</p>
+      <div>
+        <h3 id="personal-rules-title">{{ lang.auto_rules }}</h3>
+        <p class="settings-desc">{{ lang.auto_rules_desc }}</p>
+      </div>
+      <el-button type="primary" @click="createRule">
+        <el-icon><Plus /></el-icon> {{ lang.new_rule }}
+      </el-button>
     </div>
 
     <div class="table-container">
@@ -40,11 +56,6 @@
 
     <ConfigPagination v-model:current-page="currentPage" :page-count="pageCount" :total="data.length" label="邮件规则" />
 
-    <div class="form-actions">
-      <el-button type="primary" @click="createRule" class="add-btn">
-        <el-icon><Plus /></el-icon> {{ lang.new_rule }}
-      </el-button>
-    </div>
     </section>
 
     <el-dialog v-model="dialogVisible" :title="addRuleForm.id > 0 ? '编辑规则' : lang.new_rule" width="700px" class="premium-dialog">
@@ -124,6 +135,9 @@ import { usePagination } from '../ConfigSettings/ConfigPagination/ConfigPaginati
 import ConfigPagination from '../ConfigSettings/ConfigPagination/ConfigPagination.vue'
 import MailPolicySettings from './MailPolicySettings/MailPolicySettings.vue'
 
+// 默认展示自动化收信规则；有全局策略权限时仍可切到策略标签。
+const activeTab = ref('rules')
+
 const {
   lang,
   data,
@@ -155,7 +169,10 @@ const { currentPage, pageCount, pageItems } = usePagination(data, 6)
 const mailPolicyPage = ref(null)
 const beforeLeave = () => mailPolicyPage.value?.beforeLeave?.() ?? true
 
-defineExpose({ beforeLeave })
+defineExpose({ beforeLeave, selectSection: section => {
+  if (section === 'policy') activeTab.value = 'policy'
+  else if (section === 'rules') activeTab.value = 'rules'
+} })
 </script>
 
 <style scoped src="./RuleSettings.css"></style>

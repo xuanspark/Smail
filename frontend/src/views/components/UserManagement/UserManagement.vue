@@ -13,120 +13,146 @@
 
     <el-alert v-if="groupsError" :title="groupsError" type="error" :closable="false" />
     <el-empty v-if="!groupsLoading && !groupsError && accountGroups.length === 0" description="暂无可查看的分组" />
-    <section v-for="group in accountGroups" :key="group.id" class="account-group-panel">
-      <header class="account-group-header">
-        <h4 v-if="group.id === 0">{{ group.name }}</h4>
-        <button
-          v-else
-          type="button"
-          class="account-group-toggle"
-          :aria-expanded="group.expanded"
-          :aria-controls="`account-group-${group.id}`"
-          @click="toggleGroup(group)"
-        >
-          <span aria-hidden="true">{{ group.expanded ? '▾' : '▸' }}</span>
-          {{ group.name }}
-        </button>
-        <el-button v-if="canManageGroups && group.id !== 0" text :disabled="groupSaving" @click="saveGroup(group)">重命名</el-button>
-      </header>
-      <div v-if="group.expanded" :id="`account-group-${group.id}`" v-loading="group.loading">
-        <el-alert v-if="group.error" :title="group.error" type="error" :closable="false" />
-    <div class="table-container">
-      <el-table :data="group.rows" class="modern-table" style="width: 100%" empty-text="本组暂无成员">
-        <el-table-column label="ID" prop="ID" min-width="40" align="center" />
-        <el-table-column :label="lang.account" prop="Account" min-width="80" show-overflow-tooltip />
-        <el-table-column :label="lang.user_name" prop="Name" min-width="70" show-overflow-tooltip />
-        <el-table-column label="权限级别" min-width="84" align="center">
-          <template #default="scope">
-            <el-tag
-              :type="roleMeta(scope.row.Role).type"
-              size="small"
-              effect="light"
-              class="status-tag role-tag"
-            >
-              {{ roleMeta(scope.row.Role).label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="安全码" min-width="64" align="center">
-          <template #default="scope">
-            <el-tag
-              :type="recoveryCodeMeta(scope.row.RecoveryCodeConfigured).type"
-              size="small"
-              effect="plain"
-              class="status-tag"
-            >
-              {{ recoveryCodeMeta(scope.row.RecoveryCodeConfigured).label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="外部邮箱" min-width="70" align="center">
-          <template #default="scope">
-            <el-tag
-              :type="externalEmailMeta(scope.row.ExternalEmailConfigured).type"
-              size="small"
-              effect="plain"
-              class="status-tag"
-            >
-              {{ externalEmailMeta(scope.row.ExternalEmailConfigured).label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="账号状态" min-width="68" align="center">
-          <template #default="scope">
-            <el-tag
-              :type="accountStatusMeta(scope.row.Disabled).type"
-              size="small"
-              effect="plain"
-              class="status-tag"
-            >
-              {{ accountStatusMeta(scope.row.Disabled).label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" :min-width="canManageMembership ? 130 : 96">
-          <template #default="scope">
-            <el-button
-              size="small"
-              type="primary"
-              text
-              bg
-              @click="handleEdit(scope.$index, scope.row)"
-              :disabled="!canEditUser(scope.row)"
-              class="action-btn"
-            >
-              编辑
-            </el-button>
-            <el-button
-              size="small"
-              type="danger"
-              text
-              bg
-              @click="handleDeleteUser(scope.row)"
-              :disabled="!canDeleteUser(scope.row)"
-              class="action-btn"
-            >
-              删除
-            </el-button>
-            <el-button v-if="canManageMembership" size="small" text :disabled="groupSaving" @click="editMembership(scope.row)">分组</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
 
-    <div class="pagination-wrapper">
-      <el-pagination
-        v-model:current-page="group.page"
-        size="small"
-        background
-        layout="prev, pager, next"
-        :page-count="group.totalPages"
-        :disabled="group.loading"
-        @current-change="loadGroup(group)"
-      />
-    </div>
+    <!-- 左侧分组导航 + 右侧宽屏表格：分组不再内嵌包裹表格，避免列被挤压 -->
+    <div class="users-workspace">
+      <aside class="users-group-nav" aria-label="账号分组">
+        <div class="users-group-nav-heading">
+          <span>账号分组</span>
+          <el-button
+            v-if="canManageGroups"
+            link
+            type="primary"
+            size="small"
+            :disabled="groupSaving"
+            @click="saveGroup()"
+          >新建</el-button>
+        </div>
+        <button
+          v-for="group in accountGroups"
+          :key="group.id"
+          type="button"
+          class="users-group-item"
+          :class="{ 'is-active': activeGroupId === group.id }"
+          :aria-current="activeGroupId === group.id ? 'true' : undefined"
+          @click="selectGroup(group)"
+        >
+          <span class="users-group-name">
+            {{ group.id === 0 ? '全部账号' : group.name }}
+          </span>
+          <span class="users-group-count">{{ group.total }}</span>
+        </button>
+      </aside>
+
+      <div class="users-table-panel">
+        <div v-loading="activeGroup?.loading" class="users-table-body">
+          <el-alert
+            v-if="activeGroup?.error"
+            :title="activeGroup.error"
+            type="error"
+            :closable="false"
+          />
+          <div class="table-container">
+            <el-table :data="activeGroup?.rows || []" class="modern-table" style="width: 100%" empty-text="本组暂无成员">
+              <el-table-column label="ID" prop="ID" min-width="48" align="center" />
+              <el-table-column :label="lang.account" prop="Account" min-width="150" show-overflow-tooltip />
+              <el-table-column :label="lang.user_name" prop="Name" min-width="110" show-overflow-tooltip />
+              <el-table-column label="权限级别" min-width="110" align="center">
+                <template #default="{ row }">
+                  <el-tag
+                    :type="roleMeta(row.Role).type"
+                    size="small"
+                    effect="light"
+                    class="status-tag role-tag"
+                  >
+                    {{ roleMeta(row.Role).label }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="安全码" min-width="86" align="center">
+                <template #default="{ row }">
+                  <el-tag
+                    :type="recoveryCodeMeta(row.RecoveryCodeConfigured).type"
+                    size="small"
+                    effect="plain"
+                    class="status-tag"
+                  >
+                    {{ recoveryCodeMeta(row.RecoveryCodeConfigured).label }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="外部邮箱" min-width="94" align="center">
+                <template #default="{ row }">
+                  <el-tag
+                    :type="externalEmailMeta(row.ExternalEmailConfigured).type"
+                    size="small"
+                    effect="plain"
+                    class="status-tag"
+                  >
+                    {{ externalEmailMeta(row.ExternalEmailConfigured).label }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="账号状态" min-width="90" align="center">
+                <template #default="{ row }">
+                  <el-tag
+                    :type="accountStatusMeta(row.Disabled).type"
+                    size="small"
+                    effect="plain"
+                    class="status-tag"
+                  >
+                    {{ accountStatusMeta(row.Disabled).label }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="right" :min-width="canManageMembership ? 190 : 140" fixed="right">
+                <template #default="{ row }">
+                  <div class="table-op-cell">
+                    <el-button
+                      size="small"
+                      type="primary"
+                      text
+                      bg
+                      :disabled="!canEditUser(row)"
+                      class="action-btn"
+                      @click="handleEdit(0, row)"
+                    >编辑</el-button>
+                    <el-button
+                      size="small"
+                      type="danger"
+                      text
+                      bg
+                      :disabled="!canDeleteUser(row)"
+                      class="action-btn"
+                      @click="handleDeleteUser(row)"
+                    >删除</el-button>
+                    <el-button
+                      v-if="canManageMembership"
+                      size="small"
+                      text
+                      :disabled="groupSaving"
+                      @click="editMembership(row)"
+                    >分组</el-button>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <div v-if="activeGroup" class="pagination-wrapper">
+            <el-pagination
+              v-model:current-page="activeGroup.page"
+              size="small"
+              background
+              layout="prev, pager, next"
+              :page-count="activeGroup.totalPages"
+              :disabled="activeGroup.loading"
+              @current-change="loadGroup(activeGroup)"
+            />
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
 
     <el-dialog v-model="membershipVisible" title="设置账号所属分组" width="450px" :close-on-click-modal="!groupSaving" :close-on-press-escape="!groupSaving" :show-close="!groupSaving" append-to-body>
       <p>账号：{{ membershipUser?.Account }}</p>
@@ -382,6 +408,9 @@ const {
   accountGroups,
   groupsLoading,
   groupsError,
+  activeGroupId,
+  activeGroup,
+  selectGroup,
   canManageGroups,
   canManageMembership,
   groupSaving,
@@ -400,6 +429,8 @@ const {
   createUser,
   handleEdit,
   canEditUser,
+  canDeleteUser,
+  handleDeleteUser,
   reflushList,
   userInfoDialog,
   title,

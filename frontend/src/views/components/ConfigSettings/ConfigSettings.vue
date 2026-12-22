@@ -41,7 +41,10 @@ const {
   currentPage, pageHost, selectSection, beforeLeave
 } = useNavigation()
 
-defineExpose({ beforeLeave })
+// 右侧分类导航把二级项传进来，这里只负责转发到统一的分区切换。
+const handleSubNavigate = section => selectSection(section)
+
+defineExpose({ beforeLeave, selectSection, handleSubNavigate })
 </script>
 
 <style scoped src="./ConfigSettings.css"></style>

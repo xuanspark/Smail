@@ -1,0 +1,103 @@
+.workspace-board {
+  display: grid;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--pm-border-color);
+  border-radius: var(--pm-radius-lg);
+  background: var(--pm-surface-glass);
+  backdrop-filter: blur(12px);
+}
+
+.board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.board-title {
+  color: var(--pm-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.board-alert {
+  margin: 0;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.board-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--pm-border-color);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-surface-solid);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-label {
+  color: var(--pm-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-value {
+  color: var(--pm-text-primary);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.card-meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--pm-bg-hover);
+  overflow: hidden;
+}
+
+.card-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--pm-primary-color);
+  transition: width .3s var(--pm-ease-out);
+}
+
+.card-note {
+  color: var(--pm-text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .workspace-board {
+    padding: 12px;
+  }
+
+  .board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

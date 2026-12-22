@@ -7,6 +7,11 @@ export function useAccountGroups(globalStatus, onMembershipSaved = () => {}) {
   const accountGroups = ref([])
   const groupsLoading = ref(false)
   const groupsError = ref('')
+  // activeGroupId 控制左侧分组导航的选中项，右侧只渲染当前分组的表格。
+  const activeGroupId = ref(0)
+  const activeGroup = computed(() => accountGroups.value.find(group => group.id === activeGroupId.value)
+    || accountGroups.value[0]
+    || null)
   const canManageGroups = computed(() => globalStatus.hasCapability('account_group.manage'))
   const canManageMembership = computed(() => globalStatus.hasCapability('account_group.member_manage'))
   const groupSaving = ref(false)
@@ -39,6 +44,7 @@ export function useAccountGroups(globalStatus, onMembershipSaved = () => {}) {
       if (!alive || requestID !== group.requestID || !accountGroups.value.includes(group)) return
       if (response?.errorNo !== 0) throw new Error(response?.errorMsg || '分组成员加载失败')
       group.totalPages = Math.max(1, Number(response.data.total_page) || 1)
+      group.total = Number(response.data.total) || 0
       if (group.page > group.totalPages) {
         group.page = group.totalPages
         return await loadGroup(group)
@@ -71,12 +77,22 @@ export function useAccountGroups(globalStatus, onMembershipSaved = () => {}) {
         expanded: group.id === 0 || previous.get(group.id)?.expanded || false,
         page: previous.get(group.id)?.page || 1,
         totalPages: 1,
+        total: 0,
         rows: [],
+        loadedOnce: false,
         error: '',
         loading: false,
         requestID: 0
       }))
-      await Promise.all(accountGroups.value.filter(group => group.expanded).map(loadGroup))
+      // 首次加载或原选中分组消失时回退到默认分组，保证右侧始终有内容。
+      if (!accountGroups.value.some(group => group.id === activeGroupId.value)) {
+        activeGroupId.value = accountGroups.value[0]?.id ?? 0
+      }
+      const current = accountGroups.value.find(group => group.id === activeGroupId.value)
+      if (current) {
+        current.loadedOnce = true
+        await loadGroup(current)
+      }
     } catch (error) {
       if (alive && requestID === generation) groupsError.value = error?.message || '账号分组加载失败'
     } finally {
@@ -88,6 +104,16 @@ export function useAccountGroups(globalStatus, onMembershipSaved = () => {}) {
     if (group.id === 0) return
     group.expanded = !group.expanded
     if (group.expanded) loadGroup(group)
+  }
+
+  // 左侧分组导航点击只切换右侧表格，不改变原有折叠状态语义。
+  const selectGroup = group => {
+    if (!group) return
+    activeGroupId.value = group.id
+    if (!group.loadedOnce) {
+      group.loadedOnce = true
+      loadGroup(group)
+    }
   }
 
   const saveGroup = async (group = null) => {
@@ -175,9 +201,10 @@ export function useAccountGroups(globalStatus, onMembershipSaved = () => {}) {
   }
 
   return {
-    accountGroups, groupsLoading, groupsError, canManageGroups, canManageMembership, groupSaving,
+    accountGroups, groupsLoading, groupsError, activeGroupId, activeGroup,
+    canManageGroups, canManageMembership, groupSaving,
     membershipVisible, membershipUser, membershipSelection, membershipLimit,
     membershipDraft, membershipSingleSelection,
-    refreshGroups, loadGroup, toggleGroup, saveGroup, createMembershipGroup, editMembership, saveMembership
+    refreshGroups, loadGroup, toggleGroup, selectGroup, saveGroup, createMembershipGroup, editMembership, saveMembership
   }
 }

@@ -2,6 +2,71 @@
   min-width: 0;
 }
 
+/* 单页平铺主次导航：左侧插件列表，右侧配置表单，不做多层折叠 */
+.plugin-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.plugin-navigation {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+}
+
+.plugin-navigation > .settings-submenu {
+  position: static;
+}
+
+.plugin-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  container: plugin-main / inline-size;
+}
+
+.plugin-main > * {
+  min-width: 0;
+}
+
+.plugin-main:focus {
+  outline: none;
+}
+
+.plugin-main:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pm-primary-color) 35%, transparent);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+@container settings-content (max-width: 700px) {
+  :global(.settings-drawer-desktop .plugin-workspace) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  :global(.settings-drawer-desktop .plugin-navigation) {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .plugin-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plugin-navigation {
+    position: static;
+  }
+}
+
 .plugin-list-error {
   display: grid;
   justify-items: start;
