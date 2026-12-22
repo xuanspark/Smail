@@ -1,0 +1,3052 @@
+﻿<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Smail - 邮箱系统设置与工作台整合版</title>
+  <style>
+    /* ==========================================================================
+       1. 全局设计规范（对齐 ui-test / base.css / Element Plus 微拟态与毛玻璃）
+       ========================================================================== */
+    :root {
+      --pm-bg-primary: #eef3f9;
+      --pm-bg-secondary: #f9fbfe;
+      --pm-bg-sidebar: #f7faff;
+      --pm-bg-hover: #e8f0f8;
+      --pm-bg-elevated: rgba(255, 255, 255, 0.88);
+      --pm-surface-glass: rgba(255, 255, 255, 0.78);
+      --pm-surface-solid: #ffffff;
+      --pm-surface-muted: rgba(248, 251, 255, 0.94);
+      --pm-glass-border: rgba(255, 255, 255, 0.84);
+      --pm-text-primary: #142033;
+      --pm-text-secondary: #526174;
+      --pm-text-muted: #7b8797;
+      --pm-border-color: rgba(35, 58, 85, 0.14);
+      --pm-border-strong: rgba(35, 58, 85, 0.541);
+      --pm-primary-color: #2563eb;
+      --pm-primary-hover: #1d4ed8;
+      --pm-primary-light: #eff6ff;
+      --pm-radius-sm: 8px;
+      --pm-radius-md: 12px;
+      --pm-radius-lg: 16px;
+      --pm-radius-xl: 20px;
+      --pm-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.04);
+      --pm-shadow-md: 0 10px 30px rgba(35, 58, 85, 0.12);
+      --pm-shadow-lg: 0 20px 48px rgba(35, 58, 85, 0.18);
+      --pm-success: #10b981;
+      --pm-warning: #f59e0b;
+      --pm-danger: #ef4444;
+      --pm-purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--pm-text-primary);
+      background-color: var(--pm-bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 主应用框架（还原 Smail 邮箱真实场景） */
+    #app {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 左侧主导航 HomeAside */
+    .home-aside {
+      width: 250px;
+      min-width: 250px;
+      background: linear-gradient(180deg, #f9fbfe 0%, #f4f8fd 100%);
+      border-right: 1px solid var(--pm-border-color);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      z-index: 10;
+    }
+
+    .brand-area {
+      padding: 20px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-radius: var(--pm-radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 19px;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.28);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--pm-primary-color);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--pm-text-muted);
+      margin-top: 1px;
+    }
+
+    .aside-search {
+      padding: 0 16px 14px;
+    }
+
+    .aside-search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-sm);
+      font-size: 13px;
+      color: var(--pm-text-primary);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .aside-search-input:focus {
+      border-color: var(--pm-primary-color);
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+      background: #fff;
+    }
+
+    .folder-nav {
+      flex: 1;
+      padding: 0 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .folder-nav-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--pm-text-muted);
+      padding: 10px 10px 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .folder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--pm-radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--pm-text-secondary);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .folder-item:hover {
+      background: var(--pm-bg-hover);
+      color: var(--pm-text-primary);
+    }
+
+    .folder-item.active {
+      background: color-mix(in srgb, var(--pm-primary-color) 12%, transparent);
+      color: var(--pm-primary-color);
+      font-weight: 600;
+    }
+
+    .folder-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .folder-badge {
+      background: rgba(37,99,235,0.12);
+      color: var(--pm-primary-color);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    /* 侧边栏底部身份卡片与设置按钮 */
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--pm-border-color);
+      background: rgba(255, 255, 255, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .account-identity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: var(--pm-radius-sm);
+      border: 1px solid var(--pm-border-color);
+    }
+
+    .account-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .account-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pm-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .account-role {
+      font-size: 11px;
+      color: #0284c7;
+      background: #e0f2fe;
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      width: fit-content;
+      margin-top: 2px;
+    }
+
+    .settings-btn {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--pm-border-color);
+      background: #fff;
+      border-radius: var(--pm-radius-sm);
+      color: var(--pm-text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      transition: all 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+
+    .settings-btn:hover {
+      background: var(--pm-primary-light);
+      border-color: var(--pm-primary-color);
+      color: var(--pm-primary-color);
+    }
+
+    .settings-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-version-badge {
+      font-size: 11px;
+      color: var(--pm-text-muted);
+      background: var(--pm-bg-primary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 右侧背景主工作区（邮件列表与小组件看板） */
+    .main-workspace {
+      flex: 1;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .workspace-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 14px 20px;
+      border-radius: var(--pm-radius-md);
+      border: 1px solid var(--pm-border-color);
+    }
+
+    .workspace-topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* 顶部小组件快速看板条（主界面的小组件挂载） */
+    .widgets-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .widget-preview-card {
+      background: #fff;
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-md);
+      padding: 16px;
+      box-shadow: var(--pm-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .widget-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--pm-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .widget-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--pm-text-primary);
+    }
+
+    .widget-subtext {
+      font-size: 12px;
+      color: var(--pm-text-muted);
+    }
+
+    /* 模拟邮件列表视图 */
+    .mail-list-card {
+      background: #fff;
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-md);
+      box-shadow: var(--pm-shadow-sm);
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .mail-list-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--pm-border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mail-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 16px;
+    }
+
+    .mail-row:hover {
+      background: #f8fafc;
+    }
+
+    .mail-sender {
+      width: 170px;
+      font-weight: 600;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-subject {
+      flex: 1;
+      font-size: 13.5px;
+      color: var(--pm-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-date {
+      font-size: 12px;
+      color: var(--pm-text-muted);
+      width: 90px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       2. 设置抽屉系统（Settings Drawer & Dual-Pane Layout 对齐 ui-test）
+       ========================================================================== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 1;
+      visibility: visible;
+      transition: all 0.28s var(--pm-ease-out, ease);
+    }
+
+    .drawer-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .settings-drawer {
+      width: 68vw;
+      min-width: 860px;
+      max-width: 1380px;
+      height: 100vh;
+      background: var(--pm-bg-primary);
+      box-shadow: -10px 0 35px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(0);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .settings-drawer.is-fullscreen {
+      width: 100vw;
+      max-width: 100vw;
+      min-width: 100vw;
+    }
+
+    .drawer-overlay.is-hidden .settings-drawer {
+      transform: translateX(100%);
+    }
+
+    /* 抽屉顶栏 */
+    .settings-drawer-header {
+      height: 60px;
+      padding: 0 24px;
+      background: var(--pm-surface-solid);
+      border-bottom: 1px solid var(--pm-border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .settings-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-main-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--pm-text-primary);
+    }
+
+    .settings-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--pm-text-secondary);
+    }
+
+    .breadcrumb-sep {
+      color: var(--pm-text-muted);
+      font-size: 13px;
+    }
+
+    .breadcrumb-active {
+      color: var(--pm-primary-color);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pm-radius-sm);
+      border: 1px solid var(--pm-border-color);
+      background: #fff;
+      color: var(--pm-text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.18s;
+    }
+
+    .action-icon-btn:hover {
+      background: var(--pm-bg-hover);
+      color: var(--pm-text-primary);
+      border-color: var(--pm-border-strong);
+    }
+
+    /* 抽屉主体：左视口 + 右分类导航 */
+    .settings-drawer-body {
+      flex: 1;
+      display: flex;
+      height: calc(100vh - 60px);
+      overflow: hidden;
+    }
+
+    /* 左侧主设置工作视口 */
+    .settings-content-viewport {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px 30px 60px;
+      background: var(--pm-bg-primary);
+      box-sizing: border-box;
+    }
+
+    /* 右侧 SettingsNav 统一分类导航栏 */
+    .settings-drawer-nav {
+      width: 230px;
+      min-width: 230px;
+      max-width: 230px;
+      height: 100%;
+      background: var(--pm-bg-secondary);
+      border-left: 1px solid var(--pm-border-color);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .settings-nav-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--pm-border-color);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pm-text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .settings-nav-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* 单项菜单 */
+    .nav-single-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--pm-radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pm-text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-single-item:hover {
+      background: var(--pm-bg-hover);
+      color: var(--pm-primary-color);
+    }
+
+    .nav-single-item.is-active {
+      background: color-mix(in srgb, var(--pm-primary-color) 12%, transparent);
+      color: var(--pm-primary-color);
+      font-weight: 600;
+    }
+
+    /* 折叠分类组 */
+    .nav-group-box {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--pm-radius-sm);
+    }
+
+    .nav-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px 8px 8px;
+      border-radius: var(--pm-radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pm-text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-group-header:hover {
+      background: var(--pm-bg-hover);
+    }
+
+    .nav-group-header.is-expanded .group-title,
+    .nav-group-header.is-expanded .group-icon {
+      color: var(--pm-primary-color);
+    }
+
+    .group-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .group-arrow {
+      font-size: 10px;
+      color: var(--pm-text-muted);
+      transition: transform 0.2s ease;
+      display: inline-block;
+      width: 12px;
+      text-align: center;
+    }
+
+    .group-arrow.arrow-down {
+      transform: rotate(90deg);
+    }
+
+    .group-icon {
+      font-size: 14px;
+      color: var(--pm-text-secondary);
+    }
+
+    .group-title {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .group-badge { display: none !important; }
+
+    /* 子菜单项列表 */
+    .nav-sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 0 4px 22px;
+    }
+
+    .nav-sub-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--pm-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-sub-item:hover {
+      background: var(--pm-bg-hover);
+      color: var(--pm-text-primary);
+    }
+
+    .sub-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--pm-text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .nav-sub-item.is-active {
+      background: color-mix(in srgb, var(--pm-primary-color) 10%, transparent);
+      color: var(--pm-primary-color);
+      font-weight: 600;
+    }
+
+    .nav-sub-item.is-active .sub-dot {
+      background: var(--pm-primary-color);
+      transform: scale(1.4);
+    }
+
+    /* ==========================================================================
+       3. 核心表单与通用 UI 规范
+       ========================================================================== */
+    .section-card {
+      background: #fff;
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-md);
+      box-shadow: var(--pm-shadow-sm);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--pm-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--pm-text-muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .plan-tag { display: none !important; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pm-text-primary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      background: #fff;
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-sm);
+      font-size: 13.5px;
+      color: var(--pm-text-primary);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--pm-primary-color);
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+    }
+
+    .form-control:disabled {
+      background: #f8fafc;
+      color: var(--pm-text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--pm-radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--pm-primary-color);
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--pm-primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--pm-border-color);
+      color: var(--pm-text-primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--pm-bg-hover);
+      border-color: var(--pm-border-strong);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    /* 状态与徽章 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-primary { background: #eff6ff; color: #2563eb; }
+    .badge-success { background: #ecfdf5; color: #059669; }
+    .badge-warning { background: #fffbeb; color: #d97706; }
+    .badge-danger { background: #fef2f2; color: #dc2626; }
+
+    /* 通用表格样式与防挤压保护 */
+    .table-container {
+      border: 1px solid var(--pm-border-color);
+      border-radius: var(--pm-radius-sm);
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: #fff;
+      width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    thead th {
+      background: #f8fafc;
+      padding: 11px 14px;
+      font-weight: 600;
+      color: var(--pm-text-secondary);
+      border-bottom: 1px solid var(--pm-border-color);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      color: var(--pm-text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fbfe;
+    }
+
+    /* 模态弹窗系统 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .modal-overlay.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 520px;
+      max-width: 90vw;
+      background: #fff;
+      border-radius: var(--pm-radius-md);
+      box-shadow: var(--pm-shadow-lg);
+      border: 1px solid var(--pm-border-color);
+      overflow: hidden;
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.is-active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--pm-border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--pm-border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* 现有工作台优化：保留原结构，只收紧层级、间距和信息密度 */
+    .home-aside {
+      width: 232px;
+      min-width: 232px;
+      background: #f8fafc;
+      border-right-color: #dce4ee;
+    }
+
+    .brand-area {
+      padding: 18px 18px 12px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      box-shadow: 0 3px 9px rgba(37, 99, 235, .2);
+    }
+
+    .brand-title {
+      font-size: 18px;
+    }
+
+    .aside-search {
+      padding: 0 14px 12px;
+    }
+
+    .aside-search-input {
+      height: 32px;
+      border-color: #dce4ee;
+      background: #fff;
+      border-radius: 7px;
+    }
+
+    .folder-nav {
+      padding: 0 10px;
+      gap: 2px;
+    }
+
+    .folder-item {
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top-color: #dce4ee;
+      background: #f8fafc;
+      gap: 8px;
+    }
+
+    .account-identity {
+      padding: 7px 9px;
+      border-color: #dce4ee;
+      border-radius: 7px;
+    }
+
+    .settings-btn {
+      height: 36px;
+      border-color: #dce4ee;
+      border-radius: 7px;
+      box-shadow: none;
+    }
+
+    .main-workspace {
+      padding: 20px;
+      gap: 16px;
+      background: #f3f6fa;
+    }
+
+    .workspace-topbar {
+      min-height: 58px;
+      padding: 11px 16px;
+      border-color: #dce4ee;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(35, 58, 85, .05);
+    }
+
+    .workspace-topbar h1 {
+      font-size: 17px;
+      letter-spacing: -.2px;
+    }
+
+    .workspace-topbar > div:last-child {
+      gap: 8px !important;
+    }
+
+    .widgets-board {
+      grid-template-columns: repeat(4, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .widget-preview-card {
+      min-height: 142px;
+      padding: 14px;
+      gap: 8px;
+      border-color: #dce4ee;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(35, 58, 85, .045);
+    }
+
+    .widget-title {
+      font-size: 12.5px;
+    }
+
+    .widget-value {
+      font-size: 22px;
+    }
+
+    .mail-list-card {
+      border-color: #dce4ee;
+      border-radius: 10px;
+      box-shadow: 0 5px 16px rgba(35, 58, 85, .055);
+    }
+
+    .mail-list-header {
+      min-height: 54px;
+      padding: 11px 16px;
+      border-bottom-color: #dce4ee;
+    }
+
+    .mail-row {
+      min-height: 62px;
+      padding: 11px 16px;
+      gap: 12px;
+      border-bottom-color: #edf1f5;
+    }
+
+    .mail-sender {
+      width: 156px;
+      font-size: 13px;
+    }
+
+    .mail-subject {
+      font-size: 13px;
+    }
+
+    .mail-date {
+      width: 72px;
+      font-size: 11px;
+    }
+
+    .section-card {
+      padding: 20px 22px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(35, 58, 85, .05);
+    }
+
+    .settings-drawer {
+      width: min(72vw, 1180px);
+      min-width: 760px;
+    }
+
+    .settings-drawer-header {
+      height: 58px;
+      padding: 0 20px;
+    }
+
+    .settings-content-viewport {
+      padding: 20px 24px 48px;
+    }
+
+    .settings-drawer-nav {
+      width: 216px;
+      min-width: 216px;
+      max-width: 216px;
+    }
+
+    @media (max-width: 1200px) {
+      .widgets-board {
+        grid-template-columns: repeat(2, minmax(190px, 1fr));
+      }
+
+      .settings-drawer {
+        width: 82vw;
+        min-width: 680px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .home-aside {
+        width: 216px;
+        min-width: 216px;
+      }
+
+      .main-workspace {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .workspace-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .workspace-topbar > div:last-child {
+        width: 100%;
+      }
+
+      .workspace-topbar > div:last-child .btn {
+        flex: 1;
+      }
+
+      .widgets-board {
+        grid-template-columns: 1fr;
+      }
+
+      .mail-row {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .mail-sender {
+        width: 118px;
+      }
+
+      .settings-drawer {
+        width: 100vw;
+        min-width: 0;
+      }
+
+      .settings-drawer-nav {
+        width: 188px;
+        min-width: 188px;
+        max-width: 188px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <!-- 1. 左侧主应用导航 HomeAside -->
+    <aside class="home-aside">
+      <div class="brand-area">
+        <div class="brand-logo">S</div>
+        <div>
+          <div class="brand-title">Smail</div>
+          <div class="brand-subtitle">企业级轻量安全邮件系统</div>
+        </div>
+      </div>
+
+      <div class="aside-search">
+        <input type="text" class="aside-search-input" placeholder="🔍 全文搜索邮件或联系人...">
+      </div>
+
+      <div class="folder-nav">
+        <div class="folder-nav-title">邮件箱夹</div>
+        <div class="folder-item" onclick="switchFolder('inbox', this)">
+          <div class="folder-item-left">
+            <span>📥</span>
+            <span>收件箱</span>
+          </div>
+          <span class="folder-badge">12</span>
+        </div>
+        <div class="folder-item" onclick="switchFolder('sent', this)">
+          <div class="folder-item-left">
+            <span>📤</span>
+            <span>已发送</span>
+          </div>
+        </div>
+        <div class="folder-item" onclick="switchFolder('drafts', this)">
+          <div class="folder-item-left">
+            <span>📝</span>
+            <span>草稿箱</span>
+          </div>
+          <span class="folder-badge" style="background: #f1f5f9; color: #64748b;">2</span>
+        </div>
+        <div class="folder-item" onclick="switchFolder('spam', this)">
+          <div class="folder-item-left">
+            <span>🚫</span>
+            <span>垃圾邮件</span>
+          </div>
+        </div>
+        <div class="folder-item" onclick="switchFolder('trash', this)">
+          <div class="folder-item-left">
+            <span>🗑️</span>
+            <span>已删除</span>
+          </div>
+        </div>
+
+        <div class="folder-nav-title" style="margin-top: 10px;">智能分组</div>
+        <div class="folder-item" onclick="switchFolder('vip', this)">
+          <div class="folder-item-left">
+            <span>⭐</span>
+            <span>星标与重要</span>
+          </div>
+        </div>
+        <div class="folder-item active" onclick="switchFolder('work', this)">
+          <div class="folder-item-left">
+            <span>📁</span>
+            <span>研发团队群组</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部账号身份与【系统设置】按钮 -->
+      <div class="sidebar-footer">
+        <div class="account-identity">
+          <div class="account-meta">
+            <span class="account-name" title="admin@example.com">admin@example.com</span>
+            <span class="account-role">超级管理员</span>
+          </div>
+          <span style="font-size: 11px; color: var(--pm-success);">● 在线</span>
+        </div>
+        <button type="button" class="settings-btn" id="openSettingsBtn" onclick="toggleDrawer(true)">
+          <div class="settings-btn-main">
+            <span>⚙️</span>
+            <span>系统设置</span>
+          </div>
+          <span class="app-version-badge">V2.14.0</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. 主页面背景视图（模拟真实邮箱收件箱 + 小组件快速看板） -->
+    <main class="main-workspace">
+      <div class="workspace-topbar">
+        <div>
+          <h1 id="folderHeading">研发团队群组</h1>
+          <p style="font-size: 13px; color: var(--pm-text-muted); margin-top: 2px;">实时监控与收件箱状态良好 · TLS 1.3 传输加密已就绪</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline btn-sm" onclick="toggleDrawer(true)">⚙️ 打开系统设置</button>
+          <button class="btn btn-primary btn-sm" onclick="alert('新建写信页面')">✏️ 写邮件</button>
+        </div>
+      </div>
+
+      <!-- 顶部小组件监控看板（实时响应小组件设置中心的开关） -->
+      <div class="widgets-board" id="mainDashboardWidgets">
+        <!-- 小组件 1：存储配额 -->
+        <div class="widget-preview-card" id="widget-storage">
+          <div class="widget-header">
+            <span class="widget-title">💾 存储空间配额</span>
+            <span class="badge badge-success">正常 (24%)</span>
+          </div>
+          <div class="widget-value">2.4 / 10 GB</div>
+          <div class="widget-subtext">系统剩余可用容量约 7.6 GB</div>
+          <div style="height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+            <div style="width: 24%; height: 100%; background: #2563eb;"></div>
+          </div>
+        </div>
+
+        <!-- 小组件 2：实时邮件吞吐速率 -->
+        <div class="widget-preview-card" id="widget-throughput">
+          <div class="widget-header">
+            <span class="widget-title">⚡ 邮件吞吐速率</span>
+            <span class="badge badge-primary">实时</span>
+          </div>
+          <div class="widget-value">128 封 / 分钟</div>
+          <div class="widget-subtext">今日累计收发信 4,920 封，无排队积压</div>
+        </div>
+
+        <!-- 小组件 3：安全拦截告警 -->
+        <div class="widget-preview-card" id="widget-security-events">
+          <div class="widget-header">
+            <span class="widget-title">🛡️ 安全防御拦截</span>
+            <span class="badge badge-warning">2 次阻断</span>
+          </div>
+          <div class="widget-value">48 次</div>
+          <div class="widget-subtext">近 24 小时已自动拦截 48 封可疑仿冒钓鱼邮件</div>
+        </div>
+
+        <!-- 小组件 4：常用快捷便签 -->
+        <div class="widget-preview-card" id="widget-quick-notes">
+          <div class="widget-header">
+            <span class="widget-title">📌 运维快捷备忘</span>
+            <span style="font-size: 11px; color: var(--pm-text-muted);">自动同步</span>
+          </div>
+          <div style="font-size: 13px; color: var(--pm-text-secondary); line-height: 1.4;">
+            · 周三晚 23:00 执行数据库热备份<br>
+            · 外部安全邮箱域名已通过 SPF/DKIM 校验
+          </div>
+        </div>
+      </div>
+
+      <!-- 邮件列表区 -->
+      <div class="mail-list-card">
+        <div class="mail-list-header">
+          <span>邮件列表 (共 128 封)</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline btn-sm" onclick="alert('已标记为已读')">全部标为已读</button>
+            <button class="btn btn-outline btn-sm" onclick="alert('刷新邮件列表')">🔄 刷新</button>
+          </div>
+        </div>
+        <div class="mail-row" onclick="alert('打开邮件详情')">
+          <input type="checkbox" onclick="event.stopPropagation()">
+          <span style="color: #f59e0b;">★</span>
+          <span class="mail-sender">系统自动化运维中心</span>
+          <span class="mail-subject">[服务监控] 恭喜！当前 Smail 服务运行平稳，所有 SMTP/IMAP 端口响应低于 12ms</span>
+          <span class="mail-date">10:45</span>
+        </div>
+        <div class="mail-row" onclick="alert('打开邮件详情')">
+          <input type="checkbox" onclick="event.stopPropagation()">
+          <span style="color: #cbd5e1;">☆</span>
+          <span class="mail-sender">Google Workspace</span>
+          <span class="mail-subject">DMARC 聚合报告已送达：域安全认证 100% 通过验证</span>
+          <span class="mail-date">09:12</span>
+        </div>
+        <div class="mail-row" onclick="alert('打开邮件详情')">
+          <input type="checkbox" onclick="event.stopPropagation()">
+          <span style="color: #cbd5e1;">☆</span>
+          <span class="mail-sender">GitHub Notifications</span>
+          <span class="mail-subject">[smail-core] Pull Request #142: 优化设置抽屉双栏自适应排布已合并</span>
+          <span class="mail-date">昨天</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. 设置抽屉（Settings Drawer - 遵循 ui-test 架构） -->
+    <div class="drawer-overlay is-hidden" id="settingsDrawerOverlay">
+      <div class="settings-drawer" id="settingsDrawer">
+        <!-- 抽屉顶栏 -->
+        <div class="settings-drawer-header">
+          <div class="settings-heading-group">
+            <span class="settings-main-title">系统设置</span>
+            <div class="settings-breadcrumb">
+              <span class="breadcrumb-sep">/</span>
+              <span id="breadcrumbGroup">安全</span>
+              <span class="breadcrumb-sep" id="breadcrumbSubSep">/</span>
+              <span class="breadcrumb-active" id="breadcrumbSub">个人资料</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="action-icon-btn" title="全屏 / 还原" onclick="toggleFullscreen()">⛶</button>
+            <button class="action-icon-btn" title="关闭设置抽屉" onclick="toggleDrawer(false)">✕</button>
+          </div>
+        </div>
+
+        <!-- 抽屉主体：左主工作视口 + 右系统设置分类树 -->
+        <div class="settings-drawer-body">
+          <!-- 左侧工作视口 -->
+          <div class="settings-content-viewport" id="settingsViewport">
+            <!-- 初始内容由 JavaScript 自动渲染 -->
+          </div>
+
+          <!-- 右侧 SettingsNav 统一分类导航栏 -->
+          <nav class="settings-drawer-nav">
+            <div class="settings-nav-header">系统设置分类</div>
+            <div class="settings-nav-tree" id="settingsNavTree"></div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局配置弹窗容器 -->
+  <!-- 系统通知发信专属凭据展示详情弹窗 (60秒自动倒计时隐藏，弹窗不自动关闭) -->
+  <div class="modal-overlay" id="notifCredentialModal">
+    <div class="modal-card" style="width: 580px; max-width: 94vw;">
+      <div class="modal-header">
+        <span id="notifModalHeaderTitle" style="display:flex; align-items:center; gap:8px;">
+          <span>📋 发信凭据与参数配置详情</span>
+        </span>
+        <button class="action-icon-btn" onclick="closeNotifCredentialModal()">✕</button>
+      </div>
+      <div class="modal-body" id="notifCredentialBody">
+        <!-- 动态生成 -->
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between;">
+        <button class="btn btn-primary" onclick="copyNotifFullConfig()">一键复制完整配置</button>
+        <button class="btn btn-outline" onclick="closeNotifCredentialModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-overlay" id="commonModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalHeaderTitle">配置发信凭据: report@vcer.cn</span>
+        <button class="action-icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBodyContent">
+        <div class="form-group">
+          <label>对外发信人显示别名</label>
+          <input type="text" id="editNotifAlias" class="form-control" value="123" placeholder="如：客服通知团队">
+        </div>
+        <div class="form-group">
+          <label>SMTP 授权访问密钥 / 密码</label>
+          <input type="password" class="form-control" value="••••••••••••">
+        </div>
+        <div class="form-group">
+          <label>每日发信频率配额上限</label>
+          <input type="number" class="form-control" value="10000">
+        </div>
+      </div>
+      <div class="modal-footer" id="modalFooterActions">
+        <button class="btn btn-outline" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="modalConfirmBtn" onclick="closeModal()">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 状态管理与选定方案矩阵
+    // ==========================================================================
+    const state = {
+      isDrawerOpen: true,
+      isFullscreen: false,
+      activeGroup: 'security',
+      activeSub: 'profile',
+      
+      // 用户与分组数据（方案 A）
+      selectedUserGroup: 'all',
+      users: [
+        { id: 1, account: 'admin@example.com', name: '系统管理员', role: '超级管理员', group: '默认分组', email: 'backup_admin@163.com', status: '已启用', code: '已配置' },
+        { id: 2, account: 'dev_lead@example.com', name: '研发主管', role: '普通管理员', group: '技术研发部', email: 'dev_lead@gmail.com', status: '已启用', code: '已配置' },
+        { id: 3, account: 'dev_frontend@example.com', name: '前端开发', role: '普通用户', group: '技术研发部', email: 'fe_smail@qq.com', status: '已启用', code: '未配置' },
+        { id: 4, account: 'ops_audit@example.com', name: '运维审计员', role: '普通管理员', group: '技术研发部', email: 'ops@cloud.com', status: '已启用', code: '已配置' },
+        { id: 5, account: 'operation_01@example.com', name: '运营专员', role: '普通用户', group: '运营管理部', email: 'ops_daily@126.com', status: '已启用', code: '未配置' }
+      ],
+
+      // 邮件客户端数据（方案 B）
+      clients: [
+        { id: 1, name: 'iPhone 15 Pro (自带邮件)', ip: '114.88.23.41', time: '2026-10-18 19:20', last_used: '5 分钟前', code: 'sk_live_9a2f7c01b4' },
+        { id: 2, name: 'MacBook Pro Outlook', ip: '180.167.12.19', time: '2026-10-17 11:35', last_used: '1 小时前', code: 'sk_live_e3c8109d72' },
+        { id: 3, name: '办公室台式机 Foxmail', ip: '222.71.180.99', time: '2026-10-15 09:12', last_used: '2 天前', code: 'sk_live_77bf40aa91' }
+      ],
+
+      // 系统通知发信数据（方案 B）
+      notifTab: 'all',
+      notifAccounts: [
+        { id: 1, account: 'service-notify@vcer.cn', name: '系统自动化告警', sender_alias: '云登告警服务', status: 'configured', time: '2026-10-18 14:20', host: 'smtp.vcer.cn', tls_port: 465, starttls_port: 587, username: 'service-notify@vcer.cn', secret: 'sec_live_k89a1m93jdf8', secretVisible: false },
+        { id: 2, account: 'order-bot@vcer.cn', name: '商城订单推送', sender_alias: '商城通知中心', status: 'configured', time: '2026-10-17 09:15', host: 'smtp.vcer.cn', tls_port: 465, starttls_port: 587, username: 'order-bot@vcer.cn', secret: 'sec_live_99d81n2kax01', secretVisible: false },
+        { id: 3, account: 'report@vcer.cn', name: '每日运营报表', sender_alias: '', status: 'pending', time: '未开启', host: 'smtp.vcer.cn', tls_port: 465, starttls_port: 587, username: 'report@vcer.cn', secret: '', secretVisible: false },
+        { id: 4, account: 'monitor@vcer.cn', name: '基础资源监控', sender_alias: '', status: 'pending', time: '未开启', host: 'smtp.vcer.cn', tls_port: 465, starttls_port: 587, username: 'monitor@vcer.cn', secret: '', secretVisible: false }
+      ],
+
+      // 规则与策略数据（方案 B）
+      ruleTab: 'rules',
+      rules: [
+        { id: 1, name: '财务对账单自动归档', action: '移动到', condition: '发件人包含 bill@ 或 invoice@ → 移动到 [财务专栏]', priority: 10 },
+        { id: 2, name: '系统告警标记已读', action: '标记已读', condition: '主题包含 [监控正常] 且 发件人为 alert@ → 标记已读', priority: 5 }
+      ],
+
+      // 发件人黑白名单（方案 A）
+      bwTab: 'all',
+      bwList: [
+        { id: 1, type: 'white', email: 'noreply-dmarc-support@google.com', source: '手动添加', time: '2026-10-18 10:20' },
+        { id: 2, type: 'white', email: 'service@github.com', source: '手动添加', time: '2026-10-17 14:10' },
+        { id: 3, type: 'black', email: '*@marketing-spam-promo.com', source: '关键词规则拦截', time: '2026-10-19 08:32' },
+        { id: 4, type: 'black', email: 'suspicious-phish@unknown-mail.net', source: '管理员封禁', time: '2026-10-19 11:05' }
+      ],
+
+      // 日志数据（方案 A）
+      logTab: 'op',
+
+      // 插件数据（方案 C）
+      selectedPlugin: 'user_tg',
+      notifCountdownTimer: null,
+      notifCountdownSeconds: 60,
+      activeCredentialData: null,
+      isCredentialRevealed: false,
+      userTgSettings: {
+        bound: true,
+        displayName: '@smail_admin_bot',
+        enabled: true,
+        showContent: true,
+        spoilerContent: false,
+        sendAttachments: true,
+        disableLinkPreview: false
+      },
+      userWxSettings: {
+        bound: true,
+        displayName: '微信用户_云登',
+        enabled: true,
+        showContent: true
+      },
+
+      // 小组件配置数据（用户重点新需求）
+      widgetsConfig: [
+        { id: 'storage', title: '存储空间配额', desc: '展示当前系统/邮箱已用存储空间比例与剩余容量', enabled: true, icon: '💾' },
+        { id: 'throughput', title: '邮件吞吐走势', desc: '实时监控每分钟收发信峰值与累计吞吐数', enabled: true, icon: '⚡' },
+        { id: 'security-events', title: '安全防御拦截', desc: '展示近 24 小时垃圾钓鱼邮件拦截频次与风险阻断', enabled: true, icon: '🛡️' },
+        { id: 'quick-notes', title: '运维快捷备忘', desc: '在控制面板顶部常驻个人常用运维备忘与安全检查提示', enabled: true, icon: '📌' },
+        { id: 'relay-health', title: 'SMTP 中继健康度', desc: '监控公网中继节点连通性与发送投递延迟', enabled: false, icon: '🌐' }
+      ]
+    };
+
+    // 菜单结构定义（严格对齐 cb.md 与 ui-test SettingsNav）
+    const menuTree = [
+      {
+        id: 'security',
+        label: '安全',
+        icon: '🔒',
+        expanded: true,
+        children: [
+          { id: 'profile', label: '个人资料' },
+          { id: 'security-policy', label: '安全策略与安全码' },
+          { id: 'password', label: '修改密码' },
+          { id: 'external-email', label: '外部安全邮箱与密钥' },
+          { id: 'totp', label: '手机动态码 (TOTP)' }
+        ]
+      },
+      {
+        id: 'third-party',
+        label: '邮件客户端',
+        icon: '📱',
+        children: []
+      },
+      {
+        id: 'system-notification',
+        label: '系统通知发信',
+        icon: '📢',
+        children: []
+      },
+      {
+        id: 'rule',
+        label: '规则与策略',
+        icon: '⚖️',
+        children: []
+      },
+      {
+        id: 'users',
+        label: '用户与分组',
+        icon: '👥',
+        children: []
+      },
+      {
+        id: 'plugins',
+        label: '插件配置',
+        icon: '🧩',
+        children: []
+      },
+      {
+        id: 'sender-filter',
+        label: '发件人黑白名单',
+        icon: '🛡️',
+        children: []
+      },
+      {
+        id: 'logs',
+        label: '系统日志',
+        icon: '📋',
+        children: []
+      },
+      {
+        id: 'config',
+        label: '配置管理',
+        icon: '⚙️',
+        expanded: false,
+        children: [
+          { id: 'base', label: '基础配置' },
+          { id: 'mail', label: '邮件服务配置' },
+          { id: 'relay', label: 'SMTP 中继' },
+          { id: 'ssl', label: 'SSL 证书管理' },
+          { id: 'restart', label: '服务重启与维护' }
+        ]
+      },
+      
+    ];
+
+    // ==========================================================================
+    // 渲染右侧分类导航 SettingsNav
+    // ==========================================================================
+    function renderNav() {
+      const treeContainer = document.getElementById('settingsNavTree');
+      treeContainer.innerHTML = '';
+
+      menuTree.forEach(group => {
+        if (!group.children || group.children.length === 0) {
+          // 单项菜单
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'nav-single-item' + (state.activeGroup === group.id ? ' is-active' : '');
+          itemDiv.onclick = () => selectGroup(group.id);
+          itemDiv.innerHTML = `
+            <span>${group.icon}</span>
+            <span style="flex:1;">${group.label}</span>
+            ${group.badge ? `` : ''}
+          `;
+          treeContainer.appendChild(itemDiv);
+        } else {
+          // 折叠分类组
+          const box = document.createElement('div');
+          box.className = 'nav-group-box';
+
+          const isExpanded = group.expanded;
+          const isGroupActive = state.activeGroup === group.id;
+
+          const header = document.createElement('div');
+          header.className = 'nav-group-header' + (isExpanded ? ' is-expanded' : '');
+          header.onclick = () => toggleGroup(group.id);
+          header.innerHTML = `
+            <div class="group-header-left">
+              <span class="group-arrow ${isExpanded ? 'arrow-down' : ''}">▶</span>
+              <span class="group-icon">${group.icon}</span>
+              <span class="group-title">${group.label}</span>
+            </div>
+            ${group.badge ? `` : ''}
+          `;
+          box.appendChild(header);
+
+          if (isExpanded) {
+            const subList = document.createElement('div');
+            subList.className = 'nav-sub-list';
+            group.children.forEach(sub => {
+              const subItem = document.createElement('div');
+              const isSubActive = isGroupActive && state.activeSub === sub.id;
+              subItem.className = 'nav-sub-item' + (isSubActive ? ' is-active' : '');
+              subItem.onclick = (e) => {
+                e.stopPropagation();
+                selectSub(group.id, sub.id);
+              };
+              subItem.innerHTML = `
+                <span class="sub-dot"></span>
+                <span class="sub-label">${sub.label}</span>
+              `;
+              subList.appendChild(subItem);
+            });
+            box.appendChild(subList);
+          }
+          treeContainer.appendChild(box);
+        }
+      });
+      updateBreadcrumb();
+    }
+
+    function toggleGroup(groupId) {
+      const g = menuTree.find(x => x.id === groupId);
+      if (g) {
+        g.expanded = !g.expanded;
+        renderNav();
+      }
+    }
+
+    function selectGroup(groupId) {
+      state.activeGroup = groupId;
+      const g = menuTree.find(x => x.id === groupId);
+      if (g && g.children && g.children.length > 0) {
+        g.expanded = true;
+        state.activeSub = g.children[0].id;
+      } else {
+        state.activeSub = '';
+      }
+      renderNav();
+      renderViewport();
+    }
+
+    function selectSub(groupId, subId) {
+      state.activeGroup = groupId;
+      state.activeSub = subId;
+      renderNav();
+      renderViewport();
+    }
+
+    function updateBreadcrumb() {
+      const g = menuTree.find(x => x.id === state.activeGroup);
+      document.getElementById('breadcrumbGroup').innerText = g ? g.label : '系统设置';
+      const subSep = document.getElementById('breadcrumbSubSep');
+      const subLabel = document.getElementById('breadcrumbSub');
+      if (state.activeSub && g && g.children) {
+        const sub = g.children.find(x => x.id === state.activeSub);
+        if (sub) {
+          subSep.style.display = 'inline';
+          subLabel.style.display = 'inline';
+          subLabel.innerText = sub.label;
+          return;
+        }
+      }
+      subSep.style.display = 'none';
+      subLabel.style.display = 'none';
+    }
+
+    function toggleDrawer(open) {
+      state.isDrawerOpen = open !== undefined ? open : !state.isDrawerOpen;
+      const overlay = document.getElementById('settingsDrawerOverlay');
+      if (state.isDrawerOpen) {
+        overlay.classList.remove('is-hidden');
+      } else {
+        overlay.classList.add('is-hidden');
+      }
+    }
+
+    function toggleFullscreen() {
+      state.isFullscreen = !state.isFullscreen;
+      const drawer = document.getElementById('settingsDrawer');
+      if (state.isFullscreen) {
+        drawer.classList.add('is-fullscreen');
+      } else {
+        drawer.classList.remove('is-fullscreen');
+      }
+    }
+
+    function switchFolder(folder, el) {
+      document.querySelectorAll('.folder-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+      const titles = {
+        inbox: '收件箱 (12 封未读)',
+        sent: '已发送邮件 (已投递 1,420 封)',
+        drafts: '草稿箱 (2 封草稿待发送)',
+        spam: '垃圾邮件 (已拦截 48 封)',
+        trash: '已删除邮件 (保留 30 天)',
+        vip: '星标与重要联系人',
+        work: '研发团队群组'
+      };
+      document.getElementById('folderHeading').innerText = titles[folder] || '邮件箱夹';
+    }
+
+    // ==========================================================================
+    // 主设置工作视口（settings-content-viewport）渲染引擎
+    // ==========================================================================
+    function renderViewport() {
+      const container = document.getElementById('settingsViewport');
+      const group = state.activeGroup;
+      const sub = state.activeSub;
+
+      // 1. 安全设置（方案 A：精简 5 大模块子项平铺切换）
+      if (group === 'security') {
+        renderSecurityView(container, sub);
+        return;
+      }
+
+      // 2. 邮件客户端（方案 B：单一集成页）
+      if (group === 'third-party') {
+        renderClientView(container);
+        return;
+      }
+
+      // 3. 系统通知发信（方案 B：单一集成主页）
+      if (group === 'system-notification') {
+        renderNotificationView(container);
+        return;
+      }
+
+      // 4. 规则与策略（方案 B：Tab 标签解耦分栏）
+      if (group === 'rule') {
+        renderRuleView(container);
+        return;
+      }
+
+      // 5. 用户与分组（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
+      if (group === 'users') {
+        renderUsersView(container);
+        return;
+      }
+
+      // 6. 插件配置（方案 C：单页主次平铺导航树）
+      if (group === 'plugins') {
+        renderPluginsView(container);
+        return;
+      }
+
+      // 7. 发件人黑白名单（方案 A：顶部快捷录入 + 全部/白名单/黑名单 Tab 过滤）
+      if (group === 'sender-filter') {
+        renderSenderFilterView(container);
+        return;
+      }
+
+      // 8. 系统日志（方案 A：三分类 Tab 体系）
+      if (group === 'logs') {
+        renderLogsView(container);
+        return;
+      }
+
+      // 9. 小组件中心（新增重点需求：Widgets & Dashboard 配置）
+      if (group === 'widgets') {
+        renderWidgetsConfigView(container);
+        return;
+      }
+
+      // 10. 配置管理基础页
+      if (group === 'config') {
+        renderConfigView(container, sub);
+        return;
+      }
+
+      container.innerHTML = '<div class="section-card"><h3>正在载入配置模块...</h3></div>';
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 1：安全设置（方案 A）
+    // --------------------------------------------------------------------------
+    function renderSecurityView(container, sub) {
+      if (sub === 'profile') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">👤 个人资料</div>
+                <div class="section-desc">查看当前账号身份、角色权限并设置您的显示名称。</div>
+              </div>
+              
+            </div>
+            <div class="form-group">
+              <label>当前登录账号</label>
+              <input type="text" class="form-control" value="admin@example.com" disabled />
+            </div>
+            <div class="form-group">
+              <label>系统权限级别</label>
+              <div><span class="badge badge-primary">超级管理员 (SuperAdmin)</span></div>
+            </div>
+            <div class="form-group">
+              <label>发信显示名称</label>
+              <input type="text" class="form-control" value="Smail 平台总管理员" placeholder="请输入 1～20 个字符" />
+            </div>
+            <button class="btn btn-primary" onclick="alert('个人资料保存成功')">保存资料设置</button>
+          </div>
+        `;
+      } else if (sub === 'security-policy') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">🛡️ 安全策略设置</div>
+                <div class="section-desc">配置系统全局登录保护、会话有效期及密码强度策略。</div>
+              </div>
+              
+            </div>
+            <div class="form-group">
+              <label>密码复杂度要求</label>
+              <select class="form-control">
+                <option selected>强（至少 8 位，包含大小写字母、数字和特殊字符）</option>
+                <option>中（至少 6 位，包含字母和数字）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>会话空闲自动登出时间（分钟）</label>
+              <input type="number" class="form-control" value="30" />
+            </div>
+            <div class="form-group">
+              <label>连续登录失败锁定阈值（次）</label>
+              <input type="number" class="form-control" value="5" />
+            </div>
+            <button class="btn btn-primary" onclick="alert('安全策略已更新')">保存安全策略</button>
+
+            <div style="margin: 24px 0 16px; border-top: 1px dashed var(--pm-border-color); padding-top: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary);">超级管理员应急安全码</span>
+                <span class="badge badge-success">8 组就绪</span>
+              </div>
+              <p class="section-desc">用于紧急重置或多重验证失效时的断网救援凭证。妥善离线保存，切勿泄露。</p>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0;">
+                <div style="padding: 8px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-weight: 600; text-align: center;">A8K9-3M7N</div>
+                <div style="padding: 8px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-weight: 600; text-align: center;">X2L5-9P1Q</div>
+                <div style="padding: 8px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-weight: 600; text-align: center;">W4V7-8R3T</div>
+                <div style="padding: 8px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-weight: 600; text-align: center;">Z9B1-6Y4U</div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="alert('安全码已下载至 Smail-Recovery-Codes.txt')">📥 下载安全码 (TXT)</button>
+                <button class="btn btn-danger" onclick="alert('安全码已刷新生成')">🔄 重新生成</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'password') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">🔑 修改登录密码</div>
+                <div class="section-desc">定期修改登录密码有助于保护您的账号与邮件数据安全。修改完成后需重新登录。</div>
+              </div>
+              
+            </div>
+            <div class="form-group">
+              <label>当前登录密码</label>
+              <input type="password" class="form-control" placeholder="请输入当前旧密码" />
+            </div>
+            <div class="form-group">
+              <label>新登录密码</label>
+              <input type="password" class="form-control" placeholder="请输入新密码（建议包含大小写字母、数字及特殊字符）" />
+            </div>
+            <div class="form-group">
+              <label>再次输入确认新密码</label>
+              <input type="password" class="form-control" placeholder="请再次输入新密码" />
+            </div>
+            <button class="btn btn-primary" onclick="alert('密码修改成功，请牢记新密码')">更新登录密码</button>
+          </div>
+        `;
+      } else if (sub === 'external-email') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">📬 外部安全邮箱与安全密钥</div>
+                <div class="section-desc">绑定外部备用邮箱与硬件/生物安全密钥 (WebAuthn / FIDO2)，多重保障身份安全。</div>
+              </div>
+              
+            </div>
+            <div class="form-group">
+              <label>当前绑定外部安全邮箱</label>
+              <div style="display: flex; gap: 10px;">
+                <input type="email" class="form-control" value="backup_admin@163.com" disabled />
+                <button class="btn btn-outline" onclick="alert('解绑申请已发送验证码')">解绑</button>
+                <button class="btn btn-primary" onclick="alert('打开更换安全邮箱弹窗')">更换邮箱</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px; border-top: 1px dashed var(--pm-border-color); padding-top: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary);">安全密钥 (WebAuthn / FIDO2)</span>
+                <span class="badge badge-primary">已启用免密/强校验</span>
+              </div>
+              <p class="section-desc">支持通过平台生物识别（Windows Hello / Touch ID）或物理硬件密钥（YubiKey）直接安全校验登录。</p>
+              <div class="table-container" style="margin: 12px 0;">
+                <table>
+                  <thead>
+                    <tr><th>密钥名称</th><th>类型</th><th>注册时间</th><th>最后使用</th><th style="text-align: right;">操作</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>YubiKey 5C NFC</strong></td>
+                      <td><span class="badge badge-success">物理硬件密钥</span></td>
+                      <td>2026-09-12</td>
+                      <td>昨天 18:20</td>
+                      <td style="text-align: right;"><button class="btn btn-outline btn-sm" style="color: #dc2626;" onclick="alert('已移除该密钥')">注销</button></td>
+                    </tr>
+                    <tr>
+                      <td><strong>ThinkPad Windows Hello</strong></td>
+                      <td><span class="badge badge-primary">平台生物识别</span></td>
+                      <td>2026-10-01</td>
+                      <td>今天 09:15</td>
+                      <td style="text-align: right;"><button class="btn btn-outline btn-sm" style="color: #dc2626;" onclick="alert('已移除该密钥')">注销</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="alert('正在唤起 Windows Hello / FIDO2 注册向导...')">+ 绑定新硬件安全密钥</button>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'totp') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">📲 手机动态验证码 (TOTP)</div>
+                <div class="section-desc">使用 Google Authenticator、Microsoft Authenticator 等应用生成 6 位实时两步验证码。</div>
+              </div>
+              
+            </div>
+            <div style="display: flex; gap: 24px; align-items: flex-start; margin-top: 14px;">
+              <div style="width: 140px; height: 140px; background: #fff; border: 1px solid var(--pm-border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--pm-text-muted); text-align: center; padding: 10px;">
+                [TOTP 二维码扫码区]
+              </div>
+              <div style="flex: 1;">
+                <div style="font-size: 13.5px; font-weight: 600; color: var(--pm-text-primary); margin-bottom: 4px;">密钥字符串 (无法扫码时手动录入)</div>
+                <div style="padding: 8px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-size: 14px; color: #2563eb; font-weight: 600; margin-bottom: 12px;">
+                  JBSWY3DPEHPK3PXP
+                </div>
+                <div class="form-group">
+                  <label>输入手机 Authenticator 上的 6 位实时验证码以完成校验</label>
+                  <div style="display: flex; gap: 10px;">
+                    <input type="text" class="form-control" placeholder="6 位纯数字验证码" style="width: 200px;" maxlength="6" />
+                    <button class="btn btn-primary" onclick="alert('TOTP 验证通过并已激活')">验证并激活两步认证</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 2：邮件客户端（方案 B：单一集成页）
+    // --------------------------------------------------------------------------
+    function renderClientView(container) {
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">📱 邮件客户端专属授权管理</div>
+              <div class="section-desc">已配客户端列表一览无余，右上角一键生成新设备独立应用授权码，杜绝泄露主密码。</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              
+              <button class="btn btn-primary" onclick="openCreateClientModal()">+ 新增客户端授权码</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>已配设备 / 客户端标识</th>
+                  <th>授权码前缀</th>
+                  <th>创建授权时间</th>
+                  <th>最近活动时间</th>
+                  <th>授权 IP</th>
+                  <th style="text-align: right;">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.clients.map(c => `
+                  <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td><span style="font-family: monospace; color: #2563eb; background: #eff6ff; padding: 2px 6px; border-radius: 4px;">${c.code}</span></td>
+                    <td>${c.time}</td>
+                    <td>${c.last_used}</td>
+                    <td>${c.ip}</td>
+                    <td style="text-align: right;">
+                      <button class="btn btn-outline btn-sm" onclick="alert('查看客户端连接参数')">详情</button>
+                      <button class="btn btn-danger btn-sm" onclick="revokeClient(${c.id})">吊销</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 底部配置指南 -->
+          <div style="margin-top: 24px; padding: 16px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 8px;">
+            <div style="font-size: 13.5px; font-weight: 700; color: var(--pm-text-primary); margin-bottom: 8px;">📖 客户端通用安全连接指南</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; font-size: 12.5px; color: var(--pm-text-secondary);">
+              <div>· <strong>收信服务器 (IMAP / SSL)</strong>: <code>mail.example.com</code> 端口 <code>993</code> (SSL/TLS)</div>
+              <div>· <strong>发信服务器 (SMTP / TLS)</strong>: <code>mail.example.com</code> 端口 <code>465</code> 或 <code>587</code> (STARTTLS)</div>
+              <div>· <strong>登录账号</strong>: 完整邮箱地址 (<code>admin@example.com</code>)</div>
+              <div>· <strong>登录密码</strong>: 必须填入上方生成的<strong>客户端专属应用授权码</strong>，而非网页主密码</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function revokeClient(id) {
+      if (confirm('确定要吊销该客户端专属授权码吗？吊销后该设备将无法收发邮件。')) {
+        state.clients = state.clients.filter(x => x.id !== id);
+        renderViewport();
+      }
+    }
+
+    function openCreateClientModal() {
+      const modal = document.getElementById('commonModal');
+      document.getElementById('modalHeaderTitle').innerText = '新增第三方邮件客户端授权';
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="form-group">
+          <label>指定设备或客户端名称标识</label>
+          <input type="text" id="newClientNameInput" class="form-control" placeholder="例如：iPhone 工作邮箱 / iPad Pro Outlook" />
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('newClientNameInput').value='iPhone 自带邮件'">iPhone 邮件</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('newClientNameInput').value='MacBook Pro Mail'">MacBook 邮件</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('newClientNameInput').value='Outlook 365 客户端'">Outlook 365</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('newClientNameInput').value='Foxmail 桌面端'">Foxmail</button>
+        </div>
+        <div style="font-size: 12px; color: var(--pm-text-muted); background: #eff6ff; padding: 10px; border-radius: 6px;">
+          💡 点击【立即生成】后，系统将为您生成一次性安全授权码，用于代替主密码配置设备。
+        </div>
+      `;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        const val = document.getElementById('newClientNameInput').value || '通用设备客户端';
+        const newClient = {
+          id: Date.now(),
+          name: val,
+          ip: '当前局域网',
+          time: '刚刚',
+          last_used: '从未',
+          code: 'sk_live_' + Math.random().toString(36).substring(2, 10)
+        };
+        state.clients.unshift(newClient);
+        closeModal();
+        renderViewport();
+        alert('客户端【' + val + '】生成成功！授权码：' + newClient.code);
+      };
+      modal.classList.add('is-active');
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 3：系统通知发信（方案 B：单一集成主页）
+    // --------------------------------------------------------------------------
+    function renderNotificationView(container) {
+      let filtered = state.notifAccounts;
+      if (state.notifTab === 'configured') filtered = filtered.filter(x => x.status === 'configured');
+      if (state.notifTab === 'pending') filtered = filtered.filter(x => x.status === 'pending');
+
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">📢 系统通知发信账号管理</div>
+              <div class="section-desc">单一集成主页管理所有通知账号，支持一览状态并弹窗直接配置 SMTP 发信凭据。</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              
+              <button class="btn btn-primary" onclick="openAddNotifAccountModal()">+ 新增通知发信账号</button>
+            </div>
+          </div>
+
+          <!-- 顶部状态过滤胶囊 -->
+          <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <button class="btn ${state.notifTab === 'all' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchNotifTab('all')">全部账号 (${state.notifAccounts.length})</button>
+            <button class="btn ${state.notifTab === 'configured' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchNotifTab('configured')">已配置服务 (${state.notifAccounts.filter(x => x.status === 'configured').length})</button>
+            <button class="btn ${state.notifTab === 'pending' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchNotifTab('pending')">待配置 / 授权 (${state.notifAccounts.filter(x => x.status === 'pending').length})</button>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>发信通知账号</th>
+                  <th>业务用途</th>
+                  <th>对外显示发信人名称</th>
+                  <th>当前状态</th>
+                  <th>配置时间</th>
+                  <th style="text-align: right;">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(acc => `
+                  <tr>
+                    <td><strong>${acc.account}</strong></td>
+                    <td>${acc.name}</td>
+                    <td>${acc.sender_alias || '<span style="color:#94a3b8">未指定</span>'}</td>
+                    <td>
+                      ${acc.status === 'configured' 
+                        ? '<span class="badge badge-success">已配置就绪</span>' 
+                        : '<span class="badge badge-warning">待完成授权</span>'}
+                    </td>
+                    <td>${acc.time}</td>
+                    <td style="text-align: right;">
+                      ${acc.status === 'configured'
+                        ? `<button class="btn btn-outline btn-sm" onclick="openEditNotifAccountModal(${acc.id})">修改凭据</button>
+                           <button class="btn btn-danger btn-sm" onclick="removeNotifAccount(${acc.id})">移除</button>`
+                        : `<button class="btn btn-primary btn-sm" onclick="openEditNotifAccountModal(${acc.id})">立即配置</button>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchNotifTab(tab) {
+      state.notifTab = tab;
+      renderViewport();
+    }
+
+    function removeNotifAccount(id) {
+      if (confirm('确定要删除该系统通知账号配置吗？')) {
+        state.notifAccounts = state.notifAccounts.filter(x => x.id !== id);
+        renderViewport();
+      }
+    }
+
+    function openAddNotifAccountModal() {
+      const modal = document.getElementById('commonModal');
+      document.getElementById('modalHeaderTitle').innerText = '新建系统通知发信账号';
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="form-group">
+          <label>通知发信邮箱账号</label>
+          <input type="email" id="modalNotifEmail" class="form-control" placeholder="如：alert-bot@vcer.cn" />
+        </div>
+        <div class="form-group">
+          <label>业务系统用途名称</label>
+          <input type="text" id="modalNotifName" class="form-control" placeholder="如：自动化安全告警中心" />
+        </div>
+        <div class="form-group">
+          <label>发信人对外显示别名</label>
+          <input type="text" id="modalNotifAlias" class="form-control" placeholder="如：云登监控小助手" />
+        </div>
+      `;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        const email = document.getElementById('modalNotifEmail').value;
+        const name = document.getElementById('modalNotifName').value || '常规通知';
+        const alias = document.getElementById('modalNotifAlias').value || '系统邮件';
+        if (!email) { alert('请输入通知发信账号邮箱'); return; }
+        state.notifAccounts.push({
+          id: Date.now(),
+          account: email,
+          name: name,
+          sender_alias: alias,
+          status: 'configured',
+          time: '刚刚'
+        });
+        closeModal();
+        renderViewport();
+        alert('系统通知发信账号创建成功！');
+      };
+      modal.classList.add('is-active');
+    }
+
+    function openEditNotifAccountModal(id) {
+      const acc = state.notifAccounts.find(x => x.id === id);
+      if (!acc) return;
+      const modal = document.getElementById('commonModal');
+      document.getElementById('modalHeaderTitle').innerText = '配置发信凭据: ' + acc.account;
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="form-group">
+          <label>对外发信人显示别名</label>
+          <input type="text" id="editNotifAlias" class="form-control" value="${acc.sender_alias || ''}" placeholder="如：客服通知团队" />
+        </div>
+        <div class="form-group">
+          <label>SMTP 授权访问密钥 / 密码</label>
+          <input type="password" class="form-control" value="••••••••••••" />
+        </div>
+        <div class="form-group">
+          <label>每日发信频率配额上限</label>
+          <input type="number" class="form-control" value="10000" />
+        </div>
+      `;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        acc.sender_alias = document.getElementById('editNotifAlias').value;
+        acc.status = 'configured';
+        acc.time = '刚刚已更新';
+        closeModal();
+        renderViewport();
+        alert('发信参数已保存生效！');
+      };
+      modal.classList.add('is-active');
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 4：规则与策略（方案 B：Tab 标签解耦分栏）
+    // --------------------------------------------------------------------------
+    function renderRuleView(container) {
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">⚖️ 规则与过滤策略管理</div>
+              <div class="section-desc">将【自动化收信规则】与【邮件全局策略】彻底解耦分栏，专注视图无干扰。</div>
+            </div>
+            
+          </div>
+
+          <!-- Tab 标签栏 -->
+          <div style="display: flex; gap: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 20px;">
+            <button class="btn ${state.ruleTab === 'rules' ? 'btn-primary' : 'btn-outline'}" style="border-radius: 6px 6px 0 0;" onclick="switchRuleTab('rules')">
+              📥 自动化收信规则 (${state.rules.length})
+            </button>
+            <button class="btn ${state.ruleTab === 'policy' ? 'btn-primary' : 'btn-outline'}" style="border-radius: 6px 6px 0 0;" onclick="switchRuleTab('policy')">
+              🛡️ 邮件全局策略
+            </button>
+          </div>
+
+          ${state.ruleTab === 'rules' ? `
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <span style="font-size: 13.5px; font-weight: 600; color: var(--pm-text-secondary);">传入邮件将按优先级从高到低逐条自动匹配执行</span>
+                <button class="btn btn-primary btn-sm" onclick="openAddRuleModal()">+ 新建收信规则</button>
+              </div>
+
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width: 25%;">规则名称</th>
+                      <th style="width: 15%;">执行操作</th>
+                      <th style="width: 35%;">触发条件 / 匹配参数</th>
+                      <th style="width: 12%;">优先级</th>
+                      <th style="text-align: right;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.rules.map(r => `
+                      <tr>
+                        <td><strong>${r.name}</strong></td>
+                        <td><span class="badge badge-primary">${r.action}</span></td>
+                        <td>${r.condition}</td>
+                        <td><span class="badge badge-warning">P${r.priority}</span></td>
+                        <td style="text-align: right;">
+                          <button class="btn btn-outline btn-sm" onclick="alert('编辑规则')">编辑</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteRule(${r.id})">删除</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : `
+            <div style="max-width: 600px;">
+              <div class="form-group">
+                <label>单封邮件最大体积上限 (MB)</label>
+                <input type="number" class="form-control" value="50" />
+              </div>
+              <div class="form-group">
+                <label>危险可执行附件策略 (.exe / .bat / .vbs / .scr)</label>
+                <select class="form-control">
+                  <option selected>直接拦截并进入系统安全隔离箱</option>
+                  <option>去除附件后继续投递正文</option>
+                  <option>拒绝投递并返回退信给发件人</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>外部非同域发件人防伪核验 (SPF / DKIM / DMARC 验证)</label>
+                <select class="form-control">
+                  <option selected>强制严格验证，未通过直接标记高风险或拒收</option>
+                  <option>仅验证并记录日志，不阻断正常邮件</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="alert('邮件全局策略保存成功！')">保存全局策略</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function switchRuleTab(tab) {
+      state.ruleTab = tab;
+      renderViewport();
+    }
+
+    function deleteRule(id) {
+      if (confirm('确定要删除该收信规则吗？')) {
+        state.rules = state.rules.filter(x => x.id !== id);
+        renderViewport();
+      }
+    }
+
+    function openAddRuleModal() {
+      const modal = document.getElementById('commonModal');
+      document.getElementById('modalHeaderTitle').innerText = '新建自动化收信规则';
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="form-group">
+          <label>规则名称</label>
+          <input type="text" id="ruleNameInput" class="form-control" placeholder="例如：合同发票自动归集" />
+        </div>
+        <div class="form-group">
+          <label>执行动作</label>
+          <select id="ruleActionInput" class="form-control">
+            <option value="移动到">移动到指定文件夹</option>
+            <option value="标记已读">自动标为已读</option>
+            <option value="转发至">转发至外部邮箱</option>
+            <option value="自动删除">直接永久删除</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>触发匹配条件</label>
+          <input type="text" id="ruleCondInput" class="form-control" placeholder="主题包含 [对账单] 且 发件人来自 @finance.com" />
+        </div>
+      `;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        const name = document.getElementById('ruleNameInput').value;
+        const action = document.getElementById('ruleActionInput').value;
+        const cond = document.getElementById('ruleCondInput').value || '无特定限制';
+        if (!name) { alert('请输入规则名称'); return; }
+        state.rules.push({
+          id: Date.now(),
+          name: name,
+          action: action,
+          condition: cond,
+          priority: 8
+        });
+        closeModal();
+        renderViewport();
+        alert('规则添加成功！');
+      };
+      modal.classList.add('is-active');
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 5：用户与分组（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
+    // --------------------------------------------------------------------------
+    function renderUsersView(container) {
+      let filtered = state.users;
+      if (state.selectedUserGroup === 'default') filtered = filtered.filter(x => x.group === '默认分组');
+      if (state.selectedUserGroup === 'dev') filtered = filtered.filter(x => x.group === '技术研发部');
+      if (state.selectedUserGroup === 'ops') filtered = filtered.filter(x => x.group === '运营管理部');
+
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">👥 企业用户与组织分组</div>
+              <div class="section-desc">左侧专设分组管理树，右侧享受 100% 宽屏视野，账号、角色、外部邮箱与操作列平铺无横向滚动条。</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              
+              <button class="btn btn-primary" onclick="openAddUserModal()">+ 新建企业账号</button>
+            </div>
+          </div>
+
+          <!-- 双栏布局：左侧分组树 + 右侧大表 -->
+          <div style="display: grid; grid-template-columns: 200px 1fr; gap: 20px;">
+            <!-- 左侧分组栏 -->
+            <div style="border: 1px solid var(--pm-border-color); border-radius: var(--pm-radius-sm); padding: 12px; background: #f8fafc; height: fit-content;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--pm-border-color);">
+                <span style="font-size: 13px; font-weight: 700; color: var(--pm-text-secondary);">部门分组</span>
+                <button class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 11px;" onclick="alert('新建分组')">+ 分组</button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div class="nav-single-item ${state.selectedUserGroup === 'all' ? 'is-active' : ''}" onclick="selectUserGroup('all')">
+                  <span>📁 全部分组</span>
+                  <span style="font-size: 11px; margin-left: auto;">${state.users.length}</span>
+                </div>
+                <div class="nav-single-item ${state.selectedUserGroup === 'default' ? 'is-active' : ''}" onclick="selectUserGroup('default')">
+                  <span>🏢 默认分组</span>
+                  <span style="font-size: 11px; margin-left: auto;">${state.users.filter(x => x.group === '默认分组').length}</span>
+                </div>
+                <div class="nav-single-item ${state.selectedUserGroup === 'dev' ? 'is-active' : ''}" onclick="selectUserGroup('dev')">
+                  <span>💻 技术研发部</span>
+                  <span style="font-size: 11px; margin-left: auto;">${state.users.filter(x => x.group === '技术研发部').length}</span>
+                </div>
+                <div class="nav-single-item ${state.selectedUserGroup === 'ops' ? 'is-active' : ''}" onclick="selectUserGroup('ops')">
+                  <span>📊 运营管理部</span>
+                  <span style="font-size: 11px; margin-left: auto;">${state.users.filter(x => x.group === '运营管理部').length}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧自适应大表 -->
+            <div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="min-width: 170px;">用户邮箱账号</th>
+                      <th style="min-width: 110px;">姓名 / 昵称</th>
+                      <th style="min-width: 110px;">所属分组</th>
+                      <th style="min-width: 110px;">角色权限</th>
+                      <th style="min-width: 180px;">外部备用邮箱</th>
+                      <th style="min-width: 90px;">安全码</th>
+                      <th style="text-align: right; min-width: 120px;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filtered.map(u => `
+                      <tr>
+                        <td><strong>${u.account}</strong></td>
+                        <td>${u.name}</td>
+                        <td><span class="badge badge-primary">${u.group}</span></td>
+                        <td>
+                          ${u.role === '超级管理员' 
+                            ? '<span class="badge badge-danger">超级管理员</span>' 
+                            : u.role === '普通管理员' 
+                            ? '<span class="badge badge-warning">管理员</span>' 
+                            : '<span class="badge badge-success">普通用户</span>'}
+                        </td>
+                        <td>${u.email}</td>
+                        <td><span style="font-size:12px; color:${u.code === '已配置' ? '#16a34a' : '#94a3b8'};">● ${u.code}</span></td>
+                        <td style="text-align: right;">
+                          <button class="btn btn-outline btn-sm" onclick="alert('编辑用户')">编辑</button>
+                          <button class="btn btn-outline btn-sm" onclick="alert('重置密码')">改密</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectUserGroup(g) {
+      state.selectedUserGroup = g;
+      renderViewport();
+    }
+
+    function openAddUserModal() {
+      const modal = document.getElementById('commonModal');
+      document.getElementById('modalHeaderTitle').innerText = '新建企业邮件账号';
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="form-group">
+          <label>邮箱前缀 (如 alex)</label>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="text" id="newAccUser" class="form-control" placeholder="用户名" />
+            <span>@example.com</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>真实姓名</label>
+          <input type="text" id="newAccName" class="form-control" placeholder="如：李明" />
+        </div>
+        <div class="form-group">
+          <label>所属分组部门</label>
+          <select id="newAccGroup" class="form-control">
+            <option value="默认分组">默认分组</option>
+            <option value="技术研发部">技术研发部</option>
+            <option value="运营管理部">运营管理部</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>权限角色</label>
+          <select id="newAccRole" class="form-control">
+            <option value="普通用户">普通用户</option>
+            <option value="普通管理员">普通管理员</option>
+          </select>
+        </div>
+      `;
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        const u = document.getElementById('newAccUser').value;
+        const n = document.getElementById('newAccName').value || '新成员';
+        const g = document.getElementById('newAccGroup').value;
+        const r = document.getElementById('newAccRole').value;
+        if (!u) { alert('请输入邮箱前缀'); return; }
+        state.users.push({
+          id: Date.now(),
+          account: u + '@example.com',
+          name: n,
+          group: g,
+          role: r,
+          email: u + '@company.com',
+          status: '已启用',
+          code: '已配置'
+        });
+        closeModal();
+        renderViewport();
+        alert('账号创建成功！初始密码已生成');
+      };
+      modal.classList.add('is-active');
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 6：插件配置（方案 C：单页主次平铺导航树）
+    // --------------------------------------------------------------------------
+    function renderPluginsView(container) {
+      const plugins = [
+        { id: 'spam_block', title: '🛡️ 垃圾邮件拦截', category: '系统级插件', desc: '基于 SpamBlocker 与贝叶斯机器学习的垃圾信启发式评分引擎', status: '已启用' },
+        { id: 'telegram_push', title: '✈️ 系统 Telegram 推送', category: '系统级插件', desc: '向指定 Bot / Channel 实时推送系统登录异常与服务告警', status: '已启用' },
+        { id: 'wechat_push', title: '💬 企业微信告警', category: '系统级插件', desc: '通过企业微信 Webhook 机器人发送运维通知', status: '未启用' },
+        { id: 'user_notify', title: '🔔 个人邮件到信提醒', category: '用户通知', desc: '新邮件到达时通过个人 Webhook 发送概要提醒', status: '已启用' }
+      ];
+
+      const current = plugins.find(x => x.id === state.selectedPlugin) || plugins[0];
+
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">🧩 插件生态与配置扩展</div>
+              <div class="section-desc">单页平铺主次导航树，左侧直选插件，右侧即刻内嵌呈现详细配置表单，无需嵌套折叠。</div>
+            </div>
+            
+          </div>
+
+          <div style="display: grid; grid-template-columns: 240px 1fr; gap: 20px; border: 1px solid var(--pm-border-color); border-radius: var(--pm-radius-sm); overflow: hidden;">
+            <!-- 左侧平铺菜单 -->
+            <div style="background: #f8fafc; border-right: 1px solid var(--pm-border-color); padding: 12px;">
+              <div style="font-size: 11px; font-weight: 700; color: var(--pm-text-muted); margin-bottom: 6px; padding-left: 6px;">系统级核心插件</div>
+              <div class="nav-single-item ${state.selectedPlugin === 'spam_block' ? 'is-active' : ''}" onclick="selectPluginItem('spam_block')">
+                <span>🛡️ 垃圾邮件拦截</span>
+              </div>
+              <div class="nav-single-item ${state.selectedPlugin === 'telegram_push' ? 'is-active' : ''}" onclick="selectPluginItem('telegram_push')">
+                <span>✈️ 系统 Telegram 推送</span>
+              </div>
+              <div class="nav-single-item ${state.selectedPlugin === 'wechat_push' ? 'is-active' : ''}" onclick="selectPluginItem('wechat_push')">
+                <span>💬 企业微信告警</span>
+              </div>
+
+              <div style="font-size: 11px; font-weight: 700; color: var(--pm-text-muted); margin: 14px 0 6px; padding-left: 6px;">个人通知插件</div>
+              <div class="nav-single-item ${state.selectedPlugin === 'user_notify' ? 'is-active' : ''}" onclick="selectPluginItem('user_notify')">
+                <span>🔔 个人到信提醒</span>
+              </div>
+            </div>
+
+            <!-- 右侧内嵌即时配置表单 -->
+            <div style="padding: 20px; background: #fff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                <div>
+                  <h3 style="font-size: 16px; color: var(--pm-text-primary);">${current.title} 参数配置</h3>
+                  <p class="section-desc">${current.desc}</p>
+                </div>
+                <button class="btn btn-primary" onclick="alert('插件配置已保存生效！')">保存并即刻生效</button>
+              </div>
+
+              ${state.selectedPlugin === 'spam_block' ? `
+                <div style="max-width: 500px;">
+                  <div class="form-group">
+                    <label>启发式垃圾评分拦截阈值 (Score Threshold)</label>
+                    <input type="number" class="form-control" value="5.5" step="0.5" />
+                  </div>
+                  <div class="form-group">
+                    <label>拦截处理动作</label>
+                    <select class="form-control">
+                      <option selected>自动移入收件人的 [垃圾邮件箱]</option>
+                      <option>SMTP 握手期直接拒收 (550 Mail Rejected)</option>
+                      <option>静默丢弃并记录黑名单事件</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>灰名单延迟重试 (Greylisting 机制)</label>
+                    <select class="form-control">
+                      <option selected>已开启 (初次未知发件人延迟 300 秒)</option>
+                      <option>已关闭</option>
+                    </select>
+                  </div>
+                </div>
+              ` : state.selectedPlugin === 'telegram_push' ? `
+                <div style="max-width: 500px;">
+                  <div class="form-group">
+                    <label>Telegram Bot Token</label>
+                    <input type="password" class="form-control" value="7182938491:AAHk98asdjhasd-asdj" />
+                  </div>
+                  <div class="form-group">
+                    <label>目标 Chat ID / 频道 ID</label>
+                    <input type="text" class="form-control" value="-1002938172" />
+                  </div>
+                  <div class="form-group">
+                    <label>触发推送级别</label>
+                    <select class="form-control">
+                      <option selected>系统警告 (Warning) 及以上严重错误</option>
+                      <option>所有运维与审计操作 (All Operations)</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="alert('测试消息已发送至 Telegram！')">📡 发送测试消息</button>
+                </div>
+              ` : `
+                <div style="max-width: 500px;">
+                  <div class="form-group">
+                    <label>Webhook 机器人回调地址 (URL)</label>
+                    <input type="text" class="form-control" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
+                  </div>
+                  <div class="form-group">
+                    <label>通知触发频率限制</label>
+                    <input type="number" class="form-control" value="60" />
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPluginItem(id) {
+      state.selectedPlugin = id;
+      renderViewport();
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 7：发件人黑白名单（方案 A：快捷录入 + 标签过滤）
+    // --------------------------------------------------------------------------
+    function renderSenderFilterView(container) {
+      let filtered = state.bwList;
+      if (state.bwTab === 'white') filtered = filtered.filter(x => x.type === 'white');
+      if (state.bwTab === 'black') filtered = filtered.filter(x => x.type === 'black');
+
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">🛡️ 发件人黑白名单管理</div>
+              <div class="section-desc">顶部集成快捷添加条，支持通配符（如 *@spam.com）；下方标签快速筛选，操作直观高效。</div>
+            </div>
+            
+          </div>
+
+          <!-- 顶部快捷添加条 -->
+          <div style="display: flex; gap: 10px; align-items: center; background: #f8fafc; padding: 12px 14px; border: 1px solid var(--pm-border-color); border-radius: 8px; margin-bottom: 16px;">
+            <span style="font-size: 13px; font-weight: 700; color: var(--pm-text-primary); white-space: nowrap;">+ 快捷添加发信人：</span>
+            <input type="text" id="quickBwEmail" class="form-control" style="flex: 1;" placeholder="输入邮箱地址或域名 (如 partner@company.com 或 *@spam-ads.com)" />
+            <select id="quickBwType" class="form-control" style="width: 140px;">
+              <option value="white">🟢 信任白名单</option>
+              <option value="black">🔴 拦截黑名单</option>
+            </select>
+            <button class="btn btn-primary" onclick="addQuickBw()">确认添加</button>
+          </div>
+
+          <!-- 标签过滤条与搜索框 -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn ${state.bwTab === 'all' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchBwTab('all')">全部 (${state.bwList.length})</button>
+              <button class="btn ${state.bwTab === 'white' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchBwTab('white')">信任白名单 (${state.bwList.filter(x => x.type === 'white').length})</button>
+              <button class="btn ${state.bwTab === 'black' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchBwTab('black')">拦截黑名单 (${state.bwList.filter(x => x.type === 'black').length})</button>
+            </div>
+            <input type="text" class="form-control" style="width: 200px; height: 30px;" placeholder="🔍 快速检索名单..." />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 130px;">名单属性</th>
+                  <th>发件人地址 / 规则域名</th>
+                  <th>来源方式</th>
+                  <th>添加生效时间</th>
+                  <th style="text-align: right; width: 100px;">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(item => `
+                  <tr>
+                    <td>
+                      ${item.type === 'white'
+                        ? '<span class="badge badge-success">🟢 信任白名单</span>'
+                        : '<span class="badge badge-danger">🔴 拦截黑名单</span>'}
+                    </td>
+                    <td><strong>${item.email}</strong></td>
+                    <td>${item.source}</td>
+                    <td>${item.time}</td>
+                    <td style="text-align: right;">
+                      <button class="btn btn-danger btn-sm" onclick="deleteBwItem(${item.id})">删除</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchBwTab(tab) {
+      state.bwTab = tab;
+      renderViewport();
+    }
+
+    function addQuickBw() {
+      const email = document.getElementById('quickBwEmail').value;
+      const type = document.getElementById('quickBwType').value;
+      if (!email) { alert('请输入发件人地址或域名'); return; }
+      state.bwList.unshift({
+        id: Date.now(),
+        type: type,
+        email: email,
+        source: '手动添加',
+        time: '刚刚'
+      });
+      document.getElementById('quickBwEmail').value = '';
+      renderViewport();
+      alert('名单添加成功！');
+    }
+
+    function deleteBwItem(id) {
+      state.bwList = state.bwList.filter(x => x.id !== id);
+      renderViewport();
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 8：系统日志管理（方案 A：三分类 Tab 体系）
+    // --------------------------------------------------------------------------
+    function renderLogsView(container) {
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">📋 平台运维与审计日志</div>
+              <div class="section-desc">基于 OperationLogs、MailLogs、RuntimeLogs 组件规范，顶部清晰分流并支持一键锁定最近 24 小时。</div>
+            </div>
+            
+          </div>
+
+          <!-- 分类 Tab -->
+          <div style="display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 16px;">
+            <button class="btn ${state.logTab === 'op' ? 'btn-primary' : 'btn-outline'}" style="border-radius: 6px 6px 0 0;" onclick="switchLogTab('op')">📋 用户操作日志</button>
+            <button class="btn ${state.logTab === 'mail' ? 'btn-primary' : 'btn-outline'}" style="border-radius: 6px 6px 0 0;" onclick="switchLogTab('mail')">✉️ 邮件收发记录</button>
+            <button class="btn ${state.logTab === 'run' ? 'btn-primary' : 'btn-outline'}" style="border-radius: 6px 6px 0 0;" onclick="switchLogTab('run')">⚡ 系统运行日志</button>
+          </div>
+
+          <!-- 搜索筛选条 -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" class="form-control" style="width: 260px; height: 32px;" value="2026-10-20 00:00 至 2026-10-21 23:59" />
+              <button class="btn btn-outline btn-sm" onclick="alert('已重新圈定最近 24 小时')">最近 24 小时</button>
+              <input type="text" class="form-control" style="width: 140px; height: 32px;" placeholder="操作者 / 账号" />
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary btn-sm" onclick="alert('正在执行全量日志索引检索...')">🔍 检索</button>
+              <button class="btn btn-outline btn-sm" onclick="alert('日志已导出为 CSV 文件')">📥 导出 CSV</button>
+            </div>
+          </div>
+
+          <!-- 状态汇总 -->
+          <div style="display: flex; align-items: center; gap: 16px; padding: 8px 12px; background: #f8fafc; border-radius: 6px; font-size: 12px; color: var(--pm-text-secondary); margin-bottom: 14px;">
+            <span>自动轮转保留说明：<strong>30 天滚动清理</strong></span>
+            <span><span style="color: #2563eb;">●</span> 正常记录: <strong>1,842</strong></span>
+            <span><span style="color: #d97706;">●</span> 告警拦截: <strong>14</strong></span>
+            <span><span style="color: #dc2626;">●</span> 异常故障: <strong>0</strong></span>
+            <span style="margin-left: auto; color: var(--pm-text-muted);">按记录时间倒序排列</span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 160px;">记录时间</th>
+                  <th style="width: 80px;">级别</th>
+                  <th style="width: 140px;">操作者</th>
+                  <th>事件描述 / 请求详情</th>
+                  <th style="width: 120px;">来源 IP</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.logTab === 'op' ? `
+                  <tr>
+                    <td>2026-10-21 02:40:12</td>
+                    <td><span class="badge badge-primary">INFO</span></td>
+                    <td>admin@example.com</td>
+                    <td>更新了 [安全策略与安全码]：启用超级管理员救援凭据</td>
+                    <td>127.0.0.1</td>
+                  </tr>
+                  <tr>
+                    <td>2026-10-21 02:15:08</td>
+                    <td><span class="badge badge-success">OK</span></td>
+                    <td>admin@example.com</td>
+                    <td>新增邮件客户端专属授权码: iPhone 15 Pro</td>
+                    <td>114.88.23.41</td>
+                  </tr>
+                  <tr>
+                    <td>2026-10-20 23:10:44</td>
+                    <td><span class="badge badge-warning">WARN</span></td>
+                    <td>system-scheduler</td>
+                    <td>证书续期预检：发现 *.example.com 还有 28 天到期</td>
+                    <td>127.0.0.1</td>
+                  </tr>
+                ` : state.logTab === 'mail' ? `
+                  <tr>
+                    <td>2026-10-21 02:35:10</td>
+                    <td><span class="badge badge-success">DELIVERED</span></td>
+                    <td>noreply@github.com</td>
+                    <td>投递至 admin@example.com 成功 (耗时 18ms)</td>
+                    <td>140.82.112.4</td>
+                  </tr>
+                  <tr>
+                    <td>2026-10-21 01:12:04</td>
+                    <td><span class="badge badge-danger">BLOCKED</span></td>
+                    <td>ads-blast@spam.biz</td>
+                    <td>SpamBlocker 命中启发式规则评分 7.2，已拦截</td>
+                    <td>185.220.101.5</td>
+                  </tr>
+                ` : `
+                  <tr>
+                    <td>2026-10-21 02:44:00</td>
+                    <td><span class="badge badge-primary">SYS</span></td>
+                    <td>daemon</td>
+                    <td>IMAP 守护进程健康心跳正常 · 当前活动会话连接数 4</td>
+                    <td>::1</td>
+                  </tr>
+                  <tr>
+                    <td>2026-10-21 00:00:00</td>
+                    <td><span class="badge badge-primary">SYS</span></td>
+                    <td>cron-job</td>
+                    <td>执行每日日志归档与数据库索引优化完成</td>
+                    <td>::1</td>
+                  </tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchLogTab(tab) {
+      state.logTab = tab;
+      renderViewport();
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 9：小组件与工作台中心（新增重点需求：Dashboard & Widgets）
+    // --------------------------------------------------------------------------
+    function renderWidgetsConfigView(container) {
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">📊 小组件与工作台偏好（Widgets Center）</div>
+              <div class="section-desc">自由定制您的专属邮箱工作台！随时开关、排序核心监控小组件，并即时同步到主界面。</div>
+            </div>
+            
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary); margin-bottom: 12px;">已支持的小组件卡片列表（点击右侧开关即时生效）</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              ${state.widgetsConfig.map((w, idx) => `
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; border: 1px solid var(--pm-border-color); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 22px;">${w.icon}</span>
+                    <div>
+                      <div style="font-size: 14px; font-weight: 600; color: var(--pm-text-primary);">${w.title}</div>
+                      <div style="font-size: 12px; color: var(--pm-text-muted); margin-top: 2px;">${w.desc}</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="badge ${w.enabled ? 'badge-success' : 'badge-warning'}">${w.enabled ? '已展示在主界面' : '已隐藏'}</span>
+                    <button class="btn ${w.enabled ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleWidgetState('${w.id}')">
+                      ${w.enabled ? '隐藏卡片' : '开启挂载'}
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 自定义工作台小组件演示与即时互动区 -->
+          <div style="border-top: 1px dashed var(--pm-border-color); padding-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-size: 14px; font-weight: 700; color: var(--pm-text-primary);">💡 工作台效果实时预览</span>
+              <button class="btn btn-outline btn-sm" onclick="alert('布局已重置为默认')">恢复默认看板</button>
+            </div>
+            <div style="padding: 16px; background: #eef3f9; border-radius: 8px; border: 1px dashed var(--pm-border-strong);">
+              <div style="font-size: 12px; color: var(--pm-text-muted); margin-bottom: 10px;">以下为您在当前 Smail 页面主看板启用的所有可视化卡片：</div>
+              <div class="widgets-board">
+                ${state.widgetsConfig.filter(w => w.enabled).map(w => `
+                  <div class="widget-preview-card">
+                    <div class="widget-header">
+                      <span class="widget-title">${w.icon} ${w.title}</span>
+                      <span class="badge badge-success">正常运作</span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--pm-text-secondary); margin: 6px 0;">${w.desc}</div>
+                    <div style="font-size: 11px; color: var(--pm-text-muted); border-top: 1px solid #f1f5f9; padding-top: 6px;">数据源：系统内核守护进程实时指标</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWidgetState(widgetId) {
+      const w = state.widgetsConfig.find(x => x.id === widgetId);
+      if (w) {
+        w.enabled = !w.enabled;
+        // 同步更新主看板 DOM 显隐
+        const dom = document.getElementById('widget-' + widgetId);
+        if (dom) {
+          dom.style.display = w.enabled ? 'flex' : 'none';
+        }
+        renderViewport();
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 10：配置管理基础页面
+    // --------------------------------------------------------------------------
+    function renderConfigView(container, sub) {
+      const titles = {
+        base: '基础系统参数配置',
+        mail: '核心邮件协议服务配置 (IMAP / SMTP)',
+        relay: '公网 SMTP 邮件中继配置',
+        ssl: 'SSL 证书与 TLS 加密管理',
+        restart: '系统服务重启与维护工具'
+      };
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">⚙️ ${titles[sub] || '系统基础配置'}</div>
+              <div class="section-desc">修改底层协议监听端口、安全加密套件及中继路由。</div>
+            </div>
+            
+          </div>
+
+          ${sub === 'ssl' ? `
+            <div style="max-width: 600px;">
+              <div class="form-group">
+                <label>SSL 证书模式</label>
+                <select class="form-control">
+                  <option selected>ACME 自动化签发 (Let\'s Encrypt / ZeroSSL)</option>
+                  <option>手动上传自定义证书与私钥 (.crt / .key)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>证书覆盖域名</label>
+                <input type="text" class="form-control" value="mail.example.com, web.example.com" />
+              </div>
+              <div class="form-group">
+                <label>强制 HTTPS / HSTS 访问保护</label>
+                <select class="form-control">
+                  <option selected>已开启 (强制 301 重定向与 HSTS)</option>
+                  <option>关闭</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="alert('SSL 配置已保存，证书就绪！')">保存 SSL 设置</button>
+            </div>
+          ` : sub === 'restart' ? `
+            <div style="max-width: 540px;">
+              <p class="section-desc" style="margin-bottom: 16px;">执行服务热重载 (Reload) 不会中断正在传输的会话；完全重启 (Restart) 将释放所有监听连接。</p>
+              <div style="display: flex; gap: 12px;">
+                <button class="btn btn-primary" onclick="alert('Smail 服务配置已平滑重载！')">平滑热重载 (Reload)</button>
+                <button class="btn btn-danger" onclick="alert('Smail 后台主服务已重启')">完全重启服务 (Restart)</button>
+              </div>
+            </div>
+          ` : `
+            <div style="max-width: 600px;">
+              <div class="form-group">
+                <label>主邮件域名 (Primary Domain)</label>
+                <input type="text" class="form-control" value="example.com" />
+              </div>
+              <div class="form-group">
+                <label>系统监听 IP</label>
+                <input type="text" class="form-control" value="0.0.0.0" />
+              </div>
+              <div class="form-group">
+                <label>SMTP 监听端口</label>
+                <input type="text" class="form-control" value="25, 465, 587" />
+              </div>
+              <button class="btn btn-primary" onclick="alert('基础配置保存成功')">保存配置</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // 模态弹窗关闭函数
+    function closeModal() {
+      document.getElementById('commonModal').classList.remove('is-active');
+    }
+
+    // 页面初始化执行
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNav();
+      renderViewport();
+    });
+  </script>
+
+
+</body></html>
