@@ -954,6 +954,7 @@
     .home-aside {
       width: 232px;
       min-width: 232px;
+      min-height: 0;
       background: #f8fafc;
       border-right-color: #dce4ee;
     }
@@ -987,6 +988,8 @@
     .folder-nav {
       padding: 0 10px;
       gap: 2px;
+      min-height: 0;
+      flex: 1 1 auto;
     }
 
     .folder-item {
@@ -1000,6 +1003,9 @@
       border-top-color: #dce4ee;
       background: #f8fafc;
       gap: 8px;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 2;
     }
 
     .account-identity {
@@ -1019,6 +1025,8 @@
       padding: 20px;
       gap: 16px;
       background: #f3f6fa;
+      min-width: 0;
+      min-height: 0;
     }
 
     .workspace-topbar {
@@ -1028,6 +1036,17 @@
       border-radius: 10px;
       background: #fff;
       box-shadow: 0 4px 14px rgba(35, 58, 85, .05);
+    }
+
+    .workspace-topbar > div:first-child {
+      min-width: 0;
+    }
+
+    .workspace-topbar > div:last-child {
+      flex: 0 0 auto;
+      min-width: max-content;
+      position: relative;
+      z-index: 2;
     }
 
     .workspace-topbar h1 {
@@ -1150,6 +1169,7 @@
 
       .workspace-topbar > div:last-child {
         width: 100%;
+        min-width: 0;
       }
 
       .workspace-topbar > div:last-child .btn {
