@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Smail 邮箱 · 重新设计 V3</title>
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eaf2ff;
+      --ink: #172033;
+      --muted: #6b778c;
+      --faint: #9aa6b8;
+      --line: #e5eaf1;
+      --canvas: #f5f7fb;
+      --paper: #fff;
+      --green: #0f9d72;
+      --orange: #e88900;
+      --red: #d9485f;
+      --shadow: 0 10px 28px rgba(30, 50, 80, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-rows: 64px minmax(0, 1fr); }
+
+    .topbar { display: flex; align-items: center; gap: 18px; padding: 0 22px; background: var(--paper); border-bottom: 1px solid var(--line); z-index: 4; }
+    .brand { display: flex; align-items: center; gap: 10px; width: 220px; color: var(--ink); font-size: 18px; font-weight: 800; white-space: nowrap; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: linear-gradient(145deg, #3b82f6, #06b6d4); font-size: 18px; font-weight: 900; box-shadow: 0 7px 16px rgba(37, 99, 235, .2); }
+    .icon-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; font-size: 18px; }
+    .icon-button:hover { color: var(--ink); background: #f0f3f8; }
+    .topbar .menu { display: none; }
+    .search { display: flex; align-items: center; gap: 9px; max-width: 720px; flex: 1; height: 42px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: #f1f4f8; color: var(--faint); }
+    .search:focus-within { border-color: #b9cffc; background: #fff; box-shadow: 0 0 0 3px #e9f0ff; }
+    .search input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; }
+    .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .health { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; color: var(--green); background: #e9f9f3; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .health i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #1d4ed8; background: #dbeafe; font-weight: 800; }
+
+    .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 0; }
+    .sidebar { padding: 20px 14px; background: var(--paper); border-right: 1px solid var(--line); overflow-y: auto; }
+    .compose-button { display: flex; align-items: center; justify-content: center; gap: 9px; width: 150px; min-height: 46px; margin: 2px 0 22px 5px; border: 0; border-radius: 14px; color: #fff; background: var(--blue); box-shadow: 0 8px 18px rgba(37, 99, 235, .22); font-weight: 700; }
+    .compose-button:hover { background: var(--blue-dark); }
+    .nav-label { margin: 16px 12px 8px; color: var(--faint); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+    .nav-item { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; color: #536176; background: transparent; text-align: left; }
+    .nav-item:hover { background: #f3f6fb; color: var(--ink); }
+    .nav-item.active { color: var(--blue-dark); background: var(--blue-soft); font-weight: 800; }
+    .nav-item .nav-icon { width: 18px; color: #7890af; text-align: center; }
+    .nav-item.active .nav-icon { color: var(--blue); }
+    .nav-item .count { margin-left: auto; color: var(--muted); font-size: 12px; }
+    .label-row { display: flex; align-items: center; gap: 10px; padding: 7px 12px; color: #58677c; font-size: 13px; }
+    .label-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .sidebar-foot { margin-top: 28px; padding: 14px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .sidebar-foot strong { display: block; margin-bottom: 8px; color: var(--ink); font-size: 12px; }
+    .logout-link { display: block; margin-top: 12px; padding: 0; border: 0; color: var(--red); background: transparent; font-size: 12px; }
+    .storage-bar { height: 6px; margin: 8px 0 5px; border-radius: 99px; background: #edf1f6; overflow: hidden; }
+    .storage-bar span { display: block; width: 38%; height: 100%; border-radius: inherit; background: var(--blue); }
+
+    .content { min-width: 0; padding: 22px; overflow: auto; }
+    .content-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; max-width: 1580px; margin: 0 auto 16px; }
+    .breadcrumb { margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+    .content-head h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+    .content-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .head-actions { display: flex; align-items: center; gap: 8px; }
+    .button { min-height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; color: #4e5d73; background: #fff; }
+    .button:hover { border-color: #bdc9d9; background: #f8fafc; }
+    .button.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+    .button.primary:hover { border-color: var(--blue-dark); background: var(--blue-dark); }
+    .button.danger { color: var(--red); }
+    .button.compact { min-height: 32px; padding: 0 9px; font-size: 12px; }
+    .mail-shell { display: grid; grid-template-columns: minmax(570px, 1fr) 390px; max-width: 1580px; min-height: 690px; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+    .mail-list { min-width: 0; border-right: 1px solid var(--line); }
+    .list-toolbar { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 0 17px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .check { width: 16px; height: 16px; accent-color: var(--blue); }
+    .toolbar-spacer { flex: 1; }
+    .toolbar-label { color: var(--muted); font-size: 12px; }
+    .select { min-height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 7px; color: #536176; background: #fff; }
+    .mail-row { display: grid; grid-template-columns: 18px 22px minmax(135px, .42fr) minmax(260px, 1fr) 72px; gap: 11px; align-items: center; min-height: 68px; padding: 0 17px; border-bottom: 1px solid #eef1f5; color: #55637a; transition: .14s ease; }
+    .mail-row:hover { background: #f8fbff; }
+    .mail-row.selected { background: #edf4ff; box-shadow: inset 3px 0 0 var(--blue); }
+    .mail-row.unread .sender, .mail-row.unread .subject { color: var(--ink); font-weight: 800; }
+    .star { padding: 0; border: 0; color: #b9c4d3; background: transparent; font-size: 17px; }
+    .star.on { color: #f3a000; }
+    .sender, .subject, .time { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sender { font-size: 13px; }
+    .subject { color: #2c3b52; font-size: 13px; }
+    .subject small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tag { display: inline-flex; margin-left: 8px; padding: 1px 6px; border-radius: 4px; color: #4775c9; background: #eaf1ff; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+    .time { color: var(--muted); font-size: 11px; text-align: right; }
+    .list-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 17px; color: var(--muted); font-size: 12px; }
+    .pager { display: flex; gap: 5px; }
+    .pager button { width: 29px; height: 29px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: #fff; }
+    .pager button.active { border-color: var(--blue); color: #fff; background: var(--blue); }
+
+    .preview { min-width: 0; background: #fff; }
+    .preview-empty { display: grid; place-items: center; height: 100%; padding: 40px; color: var(--muted); text-align: center; }
+    .preview-empty .empty-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 13px; border-radius: 18px; color: var(--blue); background: var(--blue-soft); font-size: 24px; }
+    .preview-head { padding: 22px 22px 18px; border-bottom: 1px solid var(--line); }
+    .preview-subject { margin: 0 0 12px; color: var(--ink); font-size: 18px; line-height: 1.35; }
+    .preview-meta { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 12px; }
+    .mini-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; color: #1d4ed8; background: #dbeafe; font-size: 12px; font-weight: 800; }
+    .preview-meta strong { display: block; color: var(--ink); }
+    .preview-meta span { display: block; margin-top: 2px; }
+    .preview-actions { display: flex; gap: 6px; margin-top: 17px; }
+    .preview-actions button { min-height: 31px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: #59677c; background: #fff; font-size: 12px; }
+    .preview-body { padding: 22px; color: #435269; font-size: 13px; line-height: 1.8; }
+    .info-box { margin: 17px 0; padding: 13px 14px; border: 1px solid #cfe0ff; border-radius: 9px; color: #2454a0; background: #f2f6ff; line-height: 1.6; }
+    .warning-box { margin-bottom: 17px; padding: 12px 14px; border: 1px solid #fed7aa; border-radius: 9px; color: #9a5511; background: #fff7ed; line-height: 1.6; }
+    .danger-tag { color: #b45309; background: #fff1dc; }
+    .move-menu { position: relative; }
+    .move-menu summary { list-style: none; white-space: nowrap; }
+    .move-menu summary::-webkit-details-marker { display: none; }
+    .move-options { position: absolute; top: 39px; left: 0; min-width: 132px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: var(--shadow); z-index: 5; }
+    .move-options button { display: block; width: 100%; padding: 8px 9px; border: 0; border-radius: 6px; color: #536176; background: transparent; text-align: left; font-size: 12px; }
+    .move-options button:hover { color: var(--ink); background: var(--blue-soft); }
+    .preview-section { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .preview-section-title { margin-bottom: 9px; color: var(--ink); font-size: 12px; font-weight: 800; }
+    .activity-line { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; color: var(--muted); font-size: 12px; }
+    .activity-line i { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--green); }
+
+    .settings { max-width: 1100px; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+    .settings-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 25px; border-bottom: 1px solid var(--line); }
+    .settings-head h2 { margin: 0; font-size: 20px; }
+    .settings-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .settings-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 600px; }
+    .settings-menu { padding: 15px 11px; border-right: 1px solid var(--line); background: #fbfcfe; }
+    .settings-menu button { display: flex; width: 100%; min-height: 38px; align-items: center; gap: 9px; padding: 0 10px; border: 0; border-radius: 8px; color: #607086; background: transparent; text-align: left; }
+    .settings-menu button.active { color: var(--blue-dark); background: var(--blue-soft); font-weight: 800; }
+    .settings-content { padding: 26px 30px; }
+    .settings-content h3 { margin: 0; font-size: 18px; }
+    .settings-content > p { margin: 6px 0 20px; color: var(--muted); font-size: 12px; }
+    .setting-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .setting-item strong { display: block; font-size: 13px; }
+    .setting-item span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .switch { position: relative; width: 38px; height: 22px; border: 0; border-radius: 99px; background: #cbd5e1; }
+    .switch::after { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; content: ''; transition: .16s ease; }
+    .switch.on { background: var(--blue); }
+    .switch.on::after { left: 19px; }
+
+    .compose-modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 32, 51, .38); z-index: 10; }
+    .compose-modal.open { display: flex; }
+    .compose-card { width: min(650px, 100%); border-radius: 12px; background: #fff; box-shadow: 0 25px 70px rgba(15, 30, 55, .25); overflow: hidden; }
+    .compose-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; color: #fff; background: #20324e; }
+    .compose-head strong { font-size: 14px; }
+    .compose-head button { border: 0; color: #cbd8eb; background: transparent; font-size: 18px; }
+    .compose-form { padding: 10px 18px 18px; }
+    .compose-field { display: flex; align-items: center; min-height: 42px; border-bottom: 1px solid var(--line); }
+    .compose-field label { width: 48px; color: var(--muted); font-size: 12px; }
+    .compose-field input, .compose-field textarea { flex: 1; border: 0; outline: 0; color: var(--ink); }
+    .compose-field textarea { min-height: 220px; padding: 14px 0; resize: vertical; }
+    .inline-link { margin-left: 10px; padding: 0; border: 0; color: var(--blue); background: transparent; font-size: 12px; white-space: nowrap; }
+    .optional-field { display: none; }
+    .optional-field.open { display: flex; }
+    .compose-attachments { display: flex; align-items: center; gap: 10px; padding-top: 12px; color: var(--muted); font-size: 12px; }
+    .compose-attachments input { max-width: 230px; font-size: 12px; }
+    .compose-actions { display: flex; align-items: center; gap: 8px; padding-top: 14px; }
+    .toast { position: fixed; right: 23px; bottom: 23px; display: none; max-width: 330px; padding: 11px 15px; border-radius: 8px; color: #fff; background: #20324e; box-shadow: 0 10px 24px rgba(25, 40, 65, .25); z-index: 20; }
+    .toast.show { display: block; animation: rise .18s ease-out; }
+    @keyframes rise { from { transform: translateY(7px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    @media (max-width: 1180px) {
+      .mail-shell { grid-template-columns: minmax(0, 1fr) 330px; }
+      .mail-row { grid-template-columns: 18px 22px 130px minmax(200px, 1fr) 60px; }
+      .brand { width: 180px; }
+    }
+    @media (max-width: 900px) {
+      .topbar { gap: 10px; padding: 0 13px; }
+      .topbar .menu { display: grid; }
+      .brand { width: auto; }
+      .brand-text { display: none; }
+      .health { display: none; }
+      .layout { display: block; }
+      .sidebar { position: fixed; top: 64px; bottom: 0; left: 0; width: 250px; transform: translateX(-102%); transition: .2s ease; z-index: 8; box-shadow: 10px 0 30px rgba(15, 30, 55, .16); }
+      .sidebar.open { transform: translateX(0); }
+      .content { padding: 15px; }
+      .mail-shell { grid-template-columns: 1fr; }
+      .mail-list { border-right: 0; }
+      .preview { display: none; }
+    }
+    @media (max-width: 650px) {
+      .search { order: 5; flex-basis: 100%; height: 38px; }
+      .topbar { flex-wrap: wrap; height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
+      .topbar .top-actions { margin-left: auto; }
+      .app { grid-template-rows: auto minmax(0, 1fr); }
+      .content-head { display: block; }
+      .head-actions { margin-top: 12px; }
+      .mail-row { grid-template-columns: 17px 19px minmax(0, 1fr) 48px; gap: 8px; min-height: 64px; padding: 0 10px; }
+      .sender { display: none; }
+      .subject { font-size: 12px; }
+      .list-toolbar { padding: 0 10px; }
+      .list-toolbar { overflow-x: auto; }
+      .list-toolbar .toolbar-spacer { flex: 0 0 8px; }
+      .toolbar-label { display: none; }
+      .content { padding: 10px; }
+      .settings-body { display: block; }
+      .settings-menu { display: flex; gap: 5px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .settings-menu button { width: auto; flex: 0 0 auto; }
+      .settings-content { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-button menu" id="menuToggle" aria-label="打开导航">☰</button>
+      <div class="brand"><span class="brand-mark">S</span><span class="brand-text">Smail 邮箱</span></div>
+      <label class="search" aria-label="搜索邮件"><span>⌕</span><input id="searchInput" name="search" type="search" placeholder="搜索邮件、发件人或主题"></label>
+      <div class="top-actions"><span class="health"><i></i>服务正常</span><button class="icon-button" data-toast="通知中心暂无新消息" aria-label="通知">♢</button><div class="avatar">管</div></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <button class="compose-button" data-compose>✎ 写邮件</button>
+        <div class="nav-label">邮箱</div>
+        <nav>
+          <button class="nav-item active" data-folder="inbox"><span class="nav-icon">▣</span><span>收件箱</span><span class="count">12</span></button>
+          <button class="nav-item" data-folder="starred"><span class="nav-icon">★</span><span>星标邮件</span></button>
+          <button class="nav-item" data-folder="sent"><span class="nav-icon">➤</span><span>已发送</span></button>
+          <button class="nav-item" data-folder="drafts"><span class="nav-icon">▤</span><span>草稿箱</span><span class="count">2</span></button>
+          <button class="nav-item" data-folder="spam"><span class="nav-icon">⊘</span><span>垃圾邮件</span></button>
+          <button class="nav-item" data-folder="trash"><span class="nav-icon">▱</span><span>已删除</span></button>
+        </nav>
+        <div class="nav-label">标签</div>
+        <div class="label-row"><i class="label-dot" style="background:#8b5cf6"></i>研发团队群组</div>
+        <div class="label-row"><i class="label-dot" style="background:#10b981"></i>系统通知</div>
+        <div class="label-row"><i class="label-dot" style="background:#f59e0b"></i>待核查邮件</div>
+        <div class="nav-label">管理</div>
+        <button class="nav-item" data-settings="security"><span class="nav-icon">⚙</span><span>系统设置</span></button>
+        <button class="nav-item" data-settings="logs"><span class="nav-icon">▤</span><span>操作日志</span></button>
+        <div class="sidebar-foot"><strong>当前账号</strong><span>admin@example.com · 超级管理员</span><strong style="margin-top:14px">存储空间</strong><div class="storage-bar"><span></span></div><span>2.4 GB / 展示比例</span><button class="logout-link" type="button" data-logout>退出登录</button></div>
+      </aside>
+      <main class="content" id="content"></main>
+    </div>
+  </div>
+  <div class="compose-modal" id="composeModal" aria-hidden="true">
+    <div class="compose-card">
+      <div class="compose-head"><strong>新建邮件</strong><button id="closeCompose" aria-label="关闭">×</button></div>
+      <form class="compose-form" id="composeForm">
+        <div class="compose-field"><label for="composeTo">收件人</label><input id="composeTo" name="to" required placeholder="输入邮箱地址"><button class="inline-link" type="button" id="toggleCcBcc">抄送 / 密送</button></div>
+        <div class="compose-field optional-field" id="ccField"><label for="composeCc">抄送</label><input id="composeCc" name="cc" placeholder="多个地址用逗号分隔"></div>
+        <div class="compose-field optional-field" id="bccField"><label for="composeBcc">密送</label><input id="composeBcc" name="bcc" placeholder="多个地址用逗号分隔"></div>
+        <div class="compose-field"><label for="composeSubject">主题</label><input id="composeSubject" name="subject" required placeholder="邮件主题"></div>
+        <div class="compose-field"><textarea id="composeBody" name="body" required placeholder="写下邮件内容"></textarea></div>
+        <div class="compose-attachments"><input id="composeFiles" name="attachments" type="file" multiple><span id="attachmentHint">可添加附件，单封邮件最多 20 个</span></div>
+        <div class="compose-actions"><button class="button primary" type="submit">发送邮件</button><button class="button" type="button" id="saveDraft">保存草稿</button><button class="button" type="button" id="closeComposeSecondary">取消</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const emails = [
+      { id: 1, initials: '运', sender: '系统自动化运维中心', address: 'ops@smail.local', subject: '[服务监控] 当前 Smail 服务运行平稳', preview: '所有 SMTP / IMAP 端口响应低于 12ms，最近一次巡检已完成。', time: '10:45', unread: true, starred: true, tag: '系统通知' },
+      { id: 2, initials: 'G', sender: 'Google Workspace', address: 'workspace-noreply@google.com', subject: 'DMARC 聚合报告已送达', preview: '域安全认证本周期通过验证，报告已生成。', time: '09:12', unread: true, starred: false, tag: '安全' },
+      { id: 3, initials: 'GH', sender: 'GitHub Notifications', address: 'notifications@github.com', subject: '[smail-core] Pull Request #142', preview: '优化设置抽屉双栏自适应排布已合并。', time: '昨天', unread: false, starred: false, tag: '研发团队群组' },
+      { id: 4, initials: '财', sender: '财务共享中心', address: 'finance@example.com', subject: '12 月邮件服务费用确认', preview: '请核对本月外发邮件量和中继使用情况。', time: '昨天', unread: true, starred: false, tag: '待核查邮件' },
+      { id: 5, initials: '安', sender: '安全中心', address: 'security@smail.local', subject: '发现新的邮件认证异常', preview: '有 48 封收信记录未通过 SPF 或 DKIM 检查。', time: '12 月 21 日', unread: true, starred: false, tag: '安全', dangerous: true },
+      { id: 6, initials: '项', sender: '项目协作组', address: 'project@example.com', subject: 'Smail UI 重新设计评审安排', preview: '请在本周内确认新的收件箱和设置页面布局。', time: '12 月 20 日', unread: false, starred: false, tag: '研发团队群组' },
+      { id: 7, initials: '产', sender: '产品支持团队', address: 'support@example.com', subject: '本周用户反馈汇总', preview: '已整理登录、规则和邮件客户端配置相关反馈。', time: '12 月 19 日', unread: false, starred: true, tag: '待核查邮件' }
+    ];
+    const folders = { inbox: '收件箱', starred: '星标邮件', sent: '已发送', drafts: '草稿箱', spam: '垃圾邮件', trash: '已删除' };
+    const settings = [
+      ['general', '常规设置', '账号、语言与默认行为'],
+      ['security', '安全设置', '登录保护与邮件认证'],
+      ['client', '邮件客户端', 'IMAP、SMTP 与授权'],
+      ['rules', '邮件规则', '自动归档与标记'],
+      ['logs', '操作日志', '管理员操作记录']
+    ];
+    let state = { folder: 'inbox', selected: 1, setting: 'general', search: '', selectedIds: [] };
+
+    function toast(message) {
+      const node = document.getElementById('toast');
+      node.textContent = message;
+      node.classList.add('show');
+      window.clearTimeout(window.toastTimer);
+      window.toastTimer = window.setTimeout(() => node.classList.remove('show'), 2200);
+    }
+
+    function avatarColor(id) { return ['#dbeafe', '#ede9fe', '#cffafe', '#fef3c7', '#fee2e2', '#dcfce7', '#fce7f3'][id - 1] || '#e0f2fe'; }
+
+    function visibleEmails() {
+      let rows = emails;
+      if (state.folder === 'starred') rows = rows.filter(item => item.starred);
+      if (state.folder === 'sent') rows = rows.filter(item => item.id === 3 || item.id === 6);
+      if (state.folder === 'drafts') rows = rows.filter(item => item.id === 6);
+      if (state.folder === 'spam') rows = rows.filter(item => item.id === 5);
+      if (state.folder === 'trash') rows = rows.filter(item => item.id === 4);
+      if (state.search) rows = rows.filter(item => `${item.sender} ${item.address} ${item.subject} ${item.preview} ${item.tag}`.toLowerCase().includes(state.search));
+      return rows;
+    }
+
+    function mailRows() {
+      const rows = visibleEmails();
+      if (!rows.length) return '<div class="preview-empty" style="height:420px"><div><div class="empty-icon">✓</div><strong>这里暂时没有邮件</strong><p>当前文件夹为空</p></div></div>';
+      return rows.map(item => `<div class="mail-row ${item.unread ? 'unread' : ''} ${state.selected === item.id ? 'selected' : ''}" data-mail="${item.id}"><input class="check" type="checkbox" aria-label="选择邮件" data-select="${item.id}" ${state.selectedIds.includes(item.id) ? 'checked' : ''}><button class="star ${item.starred ? 'on' : ''}" data-star="${item.id}" aria-label="星标邮件">${item.starred ? '★' : '☆'}</button><div class="sender">${item.sender}</div><div class="subject">${item.subject}<span class="tag">${item.tag}</span>${item.dangerous ? '<span class="tag danger-tag">风险提示</span>' : ''}<small>${item.preview}</small></div><div class="time">${state.folder === 'sent' ? (item.deliveryStatus || '发送成功') : item.time}</div></div>`).join('');
+    }
+
+    function selectedEmail() { return emails.find(item => item.id === state.selected) || visibleEmails()[0] || emails[0]; }
+
+    function previewMarkup() {
+      const item = selectedEmail();
+      if (!item) return '<div class="preview-empty">暂无邮件</div>';
+      return `<div class="preview-head"><h2 class="preview-subject">${item.subject}</h2><div class="preview-meta"><div class="mini-avatar" style="background:${avatarColor(item.id)}">${item.initials}</div><div><strong>${item.sender}</strong><span>${item.address} · 发给 admin@example.com</span><span>2026 年 12 月 22 日 ${item.time}</span></div></div><div class="preview-actions"><button data-detail="${item.id}">打开详情</button><button data-toast="已回复 ${item.sender}">↩ 回复</button><button data-toast="邮件已转发">↗ 转发</button><button data-toast="已翻译邮件内容">文 A 翻译</button><button data-toast="已标记为已读">✓ 已读</button><button data-trash="${item.id}">删除</button></div></div><div class="preview-body">${item.dangerous ? '<div class="warning-box"><strong>发件人风险提示</strong><br>该发件人尚未加入信任名单。<button class="inline-link" data-trust="' + item.id + '">信任发件人</button></div>' : ''}<p>管理员您好：</p><p>${item.preview}</p><div class="info-box"><strong>邮件状态</strong><br>已通过 SPF / DKIM 检查 · 已完成病毒扫描 · 当前账号已同步</div><p>这是 Smail 邮件工作台的预览内容。你可以在右侧快速处理邮件，也可以打开完整设置查看服务与安全配置。</p><div class="preview-section"><div class="preview-section-title">处理记录</div><div class="activity-line"><i></i><span>邮件已同步到当前账号</span></div><div class="activity-line"><i style="background:#7c3aed"></i><span>系统已完成安全检查</span></div><div class="activity-line"><i style="background:#f59e0b"></i><span>等待下一步处理</span></div></div></div>`;
+    }
+
+    function inboxView() {
+      const title = folders[state.folder];
+      const count = visibleEmails().length;
+      const selectedCount = state.selectedIds.length;
+      const groupOptions = ['研发团队群组', '系统通知', '待核查邮件'];
+      return `<div class="content-head"><div><div class="breadcrumb">邮箱 / ${title}</div><h1>${title}</h1><p>集中处理邮件、标签和会话。${selectedCount ? ` 已选择 ${selectedCount} 封。` : ''}</p></div><div class="head-actions"><button class="button" data-refresh>↻ 刷新</button><button class="button primary" data-compose>✎ 写邮件</button></div></div><section class="mail-shell"><div class="mail-list"><div class="list-toolbar"><input class="check" type="checkbox" aria-label="全选邮件" data-select-all ${selectedCount === count && count ? 'checked' : ''}><button class="button compact" data-select-all-action>全选</button><button class="button compact" data-invert>反选</button><button class="icon-button" data-toolbar="标记已读" data-requires-selection aria-label="标记已读">✓</button><details class="move-menu"><summary class="button compact">移动到</summary><div class="move-options">${groupOptions.map(name => `<button type="button" data-move="${name}">${name}</button>`).join('')}</div></details><button class="icon-button" data-toolbar="删除邮件" data-requires-selection aria-label="删除">⌫</button><span class="toolbar-spacer"></span><span class="toolbar-label">${count} 封邮件</span><select class="select" name="sort" aria-label="排序方式"><option>最新在前</option><option>未读优先</option></select></div>${mailRows()}<div class="list-footer"><span>当前账号 · 已加载 ${count} 封</span><div class="pager"><button>‹</button><button class="active">1</button><button>2</button><button>›</button></div></div></div><aside class="preview">${previewMarkup()}</aside></section>`;
+    }
+
+    function settingBody() {
+      const bodies = {
+        general: ['常规设置', '管理当前账号的基础行为和界面偏好。', [['默认语言', '简体中文', 'select'], ['新邮件提示', '收到新邮件时显示桌面通知。', 'switch'], ['发送后自动归档', '发送完成后将邮件保留在已发送文件夹。', 'switch']]],
+        security: ['安全设置', '保护账号登录和邮件收发链路。', [['二次验证', '管理员登录时要求额外验证。', 'switch'], ['异常登录提醒', '检测到新设备登录时通知管理员。', 'switch'], ['邮件认证策略', 'SPF、DKIM 与 DMARC 检查结果写入日志。', 'switch']]],
+        client: ['邮件客户端', '管理桌面和移动客户端的协议授权。', [['IMAP 访问', '允许客户端同步收件箱和自定义标签。', 'switch'], ['SMTP 发信', '允许客户端通过 Smail SMTP 服务发送邮件。', 'switch'], ['已授权客户端', 'Windows Outlook · 最近使用 12 分钟前', 'button']]],
+        rules: ['邮件规则', '自动归档、标记和转发收到的邮件。', [['系统告警自动归档', '发件人包含 ops@smail.local 时添加系统通知标签。', 'switch'], ['财务邮件标记重要', '主题包含费用时添加待核查标签。', 'switch'], ['外部发件人风险提示', '对未加入信任名单的发件人显示安全提醒。', 'switch']]],
+        logs: ['操作日志', '查看管理员最近在系统中的操作记录。', [['12 月 22 日 10:43', '配置同步完成，更新邮件监听策略。', 'detail'], ['12 月 22 日 09:16', '完成安全中心巡检，发现 48 封认证异常邮件。', 'detail'], ['12 月 21 日 18:20', '新增研发团队群组标签。', 'detail']]]
+      };
+      const body = bodies[state.setting] || bodies.general;
+      return `<div class="settings-content"><h3>${body[0]}</h3><p>${body[1]}</p>${body[2].map(row => `<div class="setting-item"><div><strong>${row[0]}</strong><span>${row[1]}</span></div>${row[2] === 'switch' ? '<button class="switch on" data-switch aria-label="切换设置"></button>' : row[2] === 'select' ? '<select class="select" name="language" aria-label="默认语言"><option>简体中文</option><option>English</option></select>' : row[2] === 'button' ? '<button class="button" data-toast="已打开授权客户端列表">查看</button>' : '<button class="button" data-toast="已查看日志详情">详情</button>'}</div>`).join('')}</div>`;
+    }
+
+    function settingsView() {
+      return `<div class="content-head"><div><div class="breadcrumb">系统设置 / 账号与服务管理</div><h1>系统设置</h1><p>安全、邮件服务和运行配置统一在此管理。</p></div><div class="head-actions"><button class="button" data-refresh>↻ 刷新</button></div></div><section class="settings"><div class="settings-head"><div><h2>管理员设置</h2><p>当前账号：admin@example.com · 超级管理员</p></div><span class="health"><i></i>运行正常</span></div><div class="settings-body"><nav class="settings-menu">${settings.map(item => `<button class="${state.setting === item[0] ? 'active' : ''}" data-setting="${item[0]}"><span>${item[1]}</span></button>`).join('')}</nav>${settingBody()}</div></section>`;
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-item[data-folder]').forEach(node => node.classList.toggle('active', node.dataset.folder === state.folder));
+      document.getElementById('content').innerHTML = state.view === 'settings' ? settingsView() : inboxView();
+      bindContent();
+    }
+
+    function bindContent() {
+      document.querySelectorAll('[data-compose]').forEach(node => node.addEventListener('click', openCompose));
+      document.querySelectorAll('[data-mail]').forEach(node => node.addEventListener('click', event => { if (event.target.closest('input,button')) return; state.selected = Number(node.dataset.mail); render(); }));
+      document.querySelectorAll('[data-star]').forEach(node => node.addEventListener('click', event => { event.stopPropagation(); const item = emails.find(row => row.id === Number(node.dataset.star)); item.starred = !item.starred; toast(item.starred ? '已添加星标' : '已取消星标'); render(); }));
+      document.querySelectorAll('[data-select]').forEach(node => node.addEventListener('click', event => event.stopPropagation()));
+      document.querySelectorAll('[data-select]').forEach(node => node.addEventListener('change', event => { const id = Number(event.currentTarget.dataset.select); state.selectedIds = event.currentTarget.checked ? [...new Set([...state.selectedIds, id])] : state.selectedIds.filter(item => item !== id); render(); }));
+      document.querySelectorAll('[data-select-all], [data-select-all-action]').forEach(node => node.addEventListener('click', event => { event.stopPropagation(); state.selectedIds = visibleEmails().map(item => item.id); render(); }));
+      document.querySelectorAll('[data-invert]').forEach(node => node.addEventListener('click', event => { event.stopPropagation(); const visible = new Set(visibleEmails().map(item => item.id)); const next = [...state.selectedIds]; visible.forEach(id => { const index = next.indexOf(id); if (index >= 0) next.splice(index, 1); else next.push(id); }); state.selectedIds = next; render(); }));
+      document.querySelectorAll('[data-trash]').forEach(node => node.addEventListener('click', () => { if (window.confirm('确定要删除这封邮件吗？')) toast('邮件已移入已删除'); }));
+      document.querySelectorAll('[data-detail]').forEach(node => node.addEventListener('click', () => toast('已打开邮件详情页；原版会进入 /detail/' + node.dataset.detail)));
+      document.querySelectorAll('[data-trust]').forEach(node => node.addEventListener('click', () => { const item = emails.find(row => row.id === Number(node.dataset.trust)); if (item) item.dangerous = false; toast('发件人已加入信任名单'); render(); }));
+      document.querySelectorAll('[data-toast]').forEach(node => node.addEventListener('click', () => toast(node.dataset.toast)));
+      document.querySelectorAll('[data-toolbar]').forEach(node => node.addEventListener('click', () => { if (node.dataset.requiresSelection && !state.selectedIds.length) { toast('请先选择邮件'); return; } toast(node.dataset.toolbar + '操作已执行'); }));
+      document.querySelectorAll('[data-move]').forEach(node => node.addEventListener('click', () => { if (!state.selectedIds.length) { toast('请先选择邮件'); return; } toast(`已将 ${state.selectedIds.length} 封邮件移动到${node.dataset.move}`); state.selectedIds = []; render(); }));
+      document.querySelectorAll('[data-refresh]').forEach(node => node.addEventListener('click', () => toast('邮件列表已刷新')));
+      document.querySelectorAll('[data-setting]').forEach(node => node.addEventListener('click', () => { state.setting = node.dataset.setting; state.view = 'settings'; render(); }));
+      document.querySelectorAll('[data-switch]').forEach(node => node.addEventListener('click', () => { node.classList.toggle('on'); toast(node.classList.contains('on') ? '设置已开启' : '设置已关闭'); }));
+    }
+
+    function openCompose() { document.getElementById('composeModal').classList.add('open'); document.getElementById('composeModal').setAttribute('aria-hidden', 'false'); }
+    function closeCompose() { document.getElementById('composeModal').classList.remove('open'); document.getElementById('composeModal').setAttribute('aria-hidden', 'true'); }
+
+    document.querySelectorAll('[data-folder]').forEach(node => node.addEventListener('click', () => { state.folder = node.dataset.folder; state.view = 'inbox'; state.selected = visibleEmails()[0]?.id || 1; render(); document.getElementById('sidebar').classList.remove('open'); }));
+    document.querySelectorAll('[data-settings]').forEach(node => node.addEventListener('click', () => { state.setting = node.dataset.settings; state.view = 'settings'; render(); document.getElementById('sidebar').classList.remove('open'); }));
+    document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    document.getElementById('closeCompose').addEventListener('click', closeCompose);
+    document.getElementById('closeComposeSecondary').addEventListener('click', closeCompose);
+    document.getElementById('composeModal').addEventListener('click', event => { if (event.target.id === 'composeModal') closeCompose(); });
+    document.getElementById('toggleCcBcc').addEventListener('click', () => { document.getElementById('ccField').classList.toggle('open'); document.getElementById('bccField').classList.toggle('open'); });
+    document.getElementById('composeForm').addEventListener('submit', event => { event.preventDefault(); closeCompose(); event.currentTarget.reset(); toast('邮件已发送'); });
+    document.getElementById('saveDraft').addEventListener('click', () => { closeCompose(); toast('邮件已保存到草稿箱'); });
+    document.getElementById('composeFiles').addEventListener('change', event => { const count = event.target.files.length; document.getElementById('attachmentHint').textContent = count ? `已添加 ${count} 个附件` : '可添加附件，单封邮件最多 20 个'; });
+    document.querySelector('[data-logout]').addEventListener('click', () => { if (window.confirm('确定要退出当前账号吗？')) toast('已退出登录；原版会调用 /api/v1/logout'); });
+    document.getElementById('searchInput').addEventListener('input', event => { state.search = event.target.value.trim().toLowerCase(); const matches = visibleEmails(); if (matches.length) state.selected = matches[0].id; render(); });
+    state.view = 'inbox';
+    render();
+  </script>
+</body>
+</html>
