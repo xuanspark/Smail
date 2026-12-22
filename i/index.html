@@ -1762,7 +1762,7 @@
             <span>⚙️</span>
             <span>系统设置</span>
           </div>
-          <span class="app-version-badge">V2.14.3</span>
+          <span class="app-version-badge">V2.15.0</span>
         </button>
       </div>
     </aside>
@@ -1775,7 +1775,6 @@
           <p style="font-size: 13px; color: var(--pm-text-muted); margin-top: 2px;">实时监控与收件箱状态良好 · TLS 1.3 传输加密已就绪</p>
         </div>
         <div style="display: flex; gap: 10px;">
-          <button class="btn btn-outline btn-sm" onclick="toggleDrawer(true)">⚙️ 打开系统设置</button>
           <button class="btn btn-primary btn-sm" onclick="alert('新建写信页面')">✏️ 写邮件</button>
         </div>
       </div>
@@ -1907,6 +1906,11 @@
       
       // 用户与分组数据（方案 A）
       selectedUserGroup: 'all',
+      mailGroups: [
+        { id: 1, name: '默认分组', parent: '根分组', members: 1 },
+        { id: 2, name: '技术研发部', parent: '根分组', members: 3 },
+        { id: 3, name: '运营管理部', parent: '根分组', members: 1 }
+      ],
       users: [
         { id: 1, account: 'admin@example.com', name: '系统管理员', role: '超级管理员', group: '默认分组', email: 'backup_admin@163.com', status: '已启用', code: '已配置' },
         { id: 2, account: 'dev_lead@example.com', name: '研发主管', role: '普通管理员', group: '技术研发部', email: 'dev_lead@gmail.com', status: '已启用', code: '已配置' },
@@ -1950,6 +1954,12 @@
       // 日志数据（方案 A）
       logTab: 'op',
 
+      // 配置维护数据（对应原版数据库迁移、备份与回滚页面）
+      configBackups: [
+        { id: 'backup-20261222-0915', time: '2026-12-22 09:15', source: '自动备份', size: '18.4 MB', status: '可恢复' },
+        { id: 'backup-20261221-0915', time: '2026-12-21 09:15', source: '自动备份', size: '18.1 MB', status: '可恢复' }
+      ],
+
       // 插件数据（方案 C）
       selectedPlugin: 'user_tg',
       notifCountdownTimer: null,
@@ -1991,10 +2001,13 @@
         expanded: true,
         children: [
           { id: 'profile', label: '个人资料' },
-          { id: 'security-policy', label: '安全策略与安全码' },
+          { id: 'security-policy', label: '安全策略' },
           { id: 'password', label: '修改密码' },
-          { id: 'external-email', label: '外部安全邮箱与密钥' },
-          { id: 'totp', label: '手机动态码 (TOTP)' }
+          { id: 'recovery', label: '安全码' },
+          { id: 'question', label: '密保问题' },
+          { id: 'external-email', label: '外部安全邮箱' },
+          { id: 'totp', label: '手机动态码 (TOTP)' },
+          { id: 'webauthn', label: '安全密钥' }
         ]
       },
       {
@@ -2007,6 +2020,12 @@
         id: 'system-notification',
         label: '系统通知发信',
         icon: '📢',
+        children: []
+      },
+      {
+        id: 'group',
+        label: '分组',
+        icon: '📁',
         children: []
       },
       {
@@ -2037,6 +2056,16 @@
         id: 'logs',
         label: '系统日志',
         icon: '📋',
+        children: [
+          { id: 'operation', label: '操作记录' },
+          { id: 'mail-log', label: '收发信记录' },
+          { id: 'runtime', label: '运行日志' }
+        ]
+      },
+      {
+        id: 'workspace-widgets',
+        label: '工作台小组件',
+        icon: '📊',
         children: []
       },
       {
@@ -2049,6 +2078,8 @@
           { id: 'mail', label: '邮件服务配置' },
           { id: 'relay', label: 'SMTP 中继' },
           { id: 'ssl', label: 'SSL 证书管理' },
+          { id: 'migration', label: '数据库迁移' },
+          { id: 'backups', label: '备份与回滚' },
           { id: 'restart', label: '服务重启与维护' }
         ]
       },
@@ -2230,49 +2261,89 @@
         return;
       }
 
-      // 4. 规则与策略（方案 B：Tab 标签解耦分栏）
+      // 4. 邮件文件夹分组
+      if (group === 'group') {
+        renderGroupView(container);
+        return;
+      }
+
+      // 5. 规则与策略（方案 B：Tab 标签解耦分栏）
       if (group === 'rule') {
         renderRuleView(container);
         return;
       }
 
-      // 5. 用户与分组（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
+      // 6. 用户管理（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
       if (group === 'users') {
         renderUsersView(container);
         return;
       }
 
-      // 6. 插件配置（方案 C：单页主次平铺导航树）
+      // 7. 插件配置（方案 C：单页主次平铺导航树）
       if (group === 'plugins') {
         renderPluginsView(container);
         return;
       }
 
-      // 7. 发件人黑白名单（方案 A：顶部快捷录入 + 全部/白名单/黑名单 Tab 过滤）
+      // 8. 发件人黑白名单（方案 A：顶部快捷录入 + 全部/白名单/黑名单 Tab 过滤）
       if (group === 'sender-filter') {
         renderSenderFilterView(container);
         return;
       }
 
-      // 8. 系统日志（方案 A：三分类 Tab 体系）
+      // 9. 系统日志（方案 A：三分类 Tab 体系）
       if (group === 'logs') {
-        renderLogsView(container);
+        renderLogsView(container, sub);
         return;
       }
 
-      // 9. 小组件中心（新增重点需求：Widgets & Dashboard 配置）
-      if (group === 'widgets') {
+      // 10. 小组件中心（对应原版 WorkspaceWidgets）
+      if (group === 'workspace-widgets' || group === 'widgets') {
         renderWidgetsConfigView(container);
         return;
       }
 
-      // 10. 配置管理基础页
+      // 11. 配置管理基础页
       if (group === 'config') {
         renderConfigView(container, sub);
         return;
       }
 
       container.innerHTML = '<div class="section-card"><h3>正在载入配置模块...</h3></div>';
+    }
+
+    function handleSecurityRecovery(action) {
+      const status = document.getElementById('securityRecoveryStatus');
+      if (!status) return;
+      const messages = {
+        download: '安全码已准备下载到 Smail-Recovery-Codes.txt。',
+        reveal: '已提交本人校验，安全码将在验证通过后显示。',
+        generate: '新安全码已生成，旧安全码已撤销。',
+        revoke: '全部安全码已撤销，请重新生成一组新的恢复码。'
+      };
+      status.textContent = messages[action] || '安全码操作已完成。';
+      status.style.color = action === 'revoke' ? '#d97706' : '#059669';
+    }
+
+    function saveSecurityQuestionDemo() {
+      const status = document.getElementById('securityQuestionStatus');
+      if (!status) return;
+      status.textContent = '密保问题已保存';
+      status.style.color = '#059669';
+    }
+
+    function registerSecurityKeyDemo() {
+      const status = document.getElementById('webauthnStatus');
+      if (!status) return;
+      status.textContent = '已唤起安全密钥注册流程，请按照设备提示完成验证。';
+      status.style.color = '#2563eb';
+    }
+
+    function revokeSecurityKeyDemo(name) {
+      const status = document.getElementById('webauthnStatus');
+      if (!status) return;
+      status.textContent = `${name} 已提交撤销，后续不能用于登录。`;
+      status.style.color = '#d97706';
     }
 
     // --------------------------------------------------------------------------
@@ -2379,6 +2450,58 @@
             <button class="btn btn-primary" onclick="alert('密码修改成功，请牢记新密码')">更新登录密码</button>
           </div>
         `;
+      } else if (sub === 'recovery') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">🧾 安全码</div>
+                <div class="section-desc">生成、查看和撤销离线恢复码。恢复码只用于账号恢复和高风险身份校验。</div>
+              </div>
+              <span class="badge badge-success">当前有效 8 组</span>
+            </div>
+            <div style="padding: 14px 16px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; margin-bottom: 16px; color: #9a3412;">
+              请将恢复码保存到离线安全位置。生成新恢复码后，旧恢复码会立即失效。
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px;">
+              ${['A8K9-3M7N', 'X2L5-9P1Q', 'W4V7-8R3T', 'Z9B1-6Y4U'].map(code => `<div style="padding: 10px 12px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 6px; font-family: monospace; font-weight: 600; text-align: center;">${code}</div>`).join('')}
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-outline" onclick="handleSecurityRecovery('download')">📥 下载安全码</button>
+              <button class="btn btn-outline" onclick="handleSecurityRecovery('reveal')">👁️ 重新验证后查看</button>
+              <button class="btn btn-primary" onclick="handleSecurityRecovery('generate')">🔄 生成新安全码</button>
+              <button class="btn btn-danger" onclick="handleSecurityRecovery('revoke')">撤销全部安全码</button>
+            </div>
+            <div id="securityRecoveryStatus" class="section-desc" style="margin-top: 12px;"></div>
+          </div>
+        `;
+      } else if (sub === 'question') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">❓ 密保问题</div>
+                <div class="section-desc">设置账号恢复时使用的密保问题和答案，答案不会回显。</div>
+              </div>
+              <span class="badge badge-success">已设置</span>
+            </div>
+            <div class="form-group">
+              <label>密保问题</label>
+              <select class="form-control">
+                <option selected>您第一所学校的名称是什么？</option>
+                <option>您最喜欢的城市是什么？</option>
+                <option>您第一只宠物的名字是什么？</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>密保答案</label>
+              <input type="password" class="form-control" value="" autocomplete="off" />
+              <div class="settings-field-hint">答案仅用于恢复校验，保存后不会在页面中显示。</div>
+            </div>
+            <button class="btn btn-primary" onclick="saveSecurityQuestionDemo()">保存密保问题</button>
+            <span id="securityQuestionStatus" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
+          </div>
+        `;
       } else if (sub === 'external-email') {
         container.innerHTML = `
           <div class="section-card">
@@ -2465,6 +2588,28 @@
                 </div>
               </div>
             </div>
+          </div>
+        `;
+      } else if (sub === 'webauthn') {
+        container.innerHTML = `
+          <div class="section-card">
+            <div class="section-card-header">
+              <div>
+                <div class="section-title">🔐 安全密钥</div>
+                <div class="section-desc">管理 WebAuthn / FIDO2 登录密钥，可使用硬件密钥或设备生物识别。</div>
+              </div>
+              <button class="btn btn-primary" onclick="registerSecurityKeyDemo()">+ 注册安全密钥</button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead><tr><th>密钥名称</th><th>类型</th><th>注册时间</th><th>最近使用</th><th style="text-align: right;">操作</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>YubiKey 5C NFC</strong></td><td><span class="badge badge-success">硬件密钥</span></td><td>2026-09-12</td><td>昨天 18:20</td><td style="text-align: right;"><button class="btn btn-outline btn-sm" onclick="revokeSecurityKeyDemo('YubiKey 5C NFC')">撤销</button></td></tr>
+                  <tr><td><strong>ThinkPad Windows Hello</strong></td><td><span class="badge badge-primary">平台凭据</span></td><td>2026-10-01</td><td>今天 09:15</td><td style="text-align: right;"><button class="btn btn-outline btn-sm" onclick="revokeSecurityKeyDemo('ThinkPad Windows Hello')">撤销</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="webauthnStatus" class="section-desc" style="margin-top: 12px;"></div>
           </div>
         `;
       }
@@ -2872,7 +3017,66 @@
     }
 
     // --------------------------------------------------------------------------
-    // 模块 5：用户与分组（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
+    // 模块 5：邮件文件夹分组（对应原版 GroupSettings）
+    // --------------------------------------------------------------------------
+    function renderGroupView(container) {
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">📁 邮件文件夹分组</div>
+              <div class="section-desc">管理自定义邮件文件夹及其层级，新增分组后可在收件箱中使用。</div>
+            </div>
+            <span class="badge badge-primary">${state.mailGroups.length} 个分组</span>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 16px;">
+            <input id="newMailGroupName" type="text" class="form-control" placeholder="输入新分组名称" style="max-width: 360px;" />
+            <button class="btn btn-primary" onclick="addMailGroup()">+ 新建分组</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>分组名称</th><th>层级</th><th>邮件数量</th><th style="text-align: right;">操作</th></tr></thead>
+              <tbody>
+                ${state.mailGroups.map(group => `
+                  <tr>
+                    <td><strong>📁 ${group.name}</strong></td>
+                    <td>${group.parent}</td>
+                    <td>${group.members} 封</td>
+                    <td style="text-align: right;"><button class="btn btn-outline btn-sm" onclick="removeMailGroup(${group.id})">删除分组</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div id="mailGroupStatus" class="section-desc" style="margin-top: 12px;"></div>
+        </div>
+      `;
+    }
+
+    function addMailGroup() {
+      const input = document.getElementById('newMailGroupName');
+      const name = input?.value.trim();
+      const status = document.getElementById('mailGroupStatus');
+      if (!name) {
+        if (status) {
+          status.textContent = '请输入分组名称';
+          status.style.color = '#dc2626';
+        }
+        return;
+      }
+      state.mailGroups.push({ id: Date.now(), name, parent: '根分组', members: 0 });
+      renderViewport();
+    }
+
+    function removeMailGroup(id) {
+      const group = state.mailGroups.find(item => item.id === id);
+      if (!group || !confirm(`确定删除分组“${group.name}”吗？`)) return;
+      state.mailGroups = state.mailGroups.filter(item => item.id !== id);
+      renderViewport();
+    }
+
+    // --------------------------------------------------------------------------
+    // 模块 6：用户与分组（方案 A：左侧分组导航 + 右侧 100% 宽屏自适应大表）
     // --------------------------------------------------------------------------
     function renderUsersView(container) {
       let filtered = state.users;
@@ -3253,7 +3457,9 @@
     // --------------------------------------------------------------------------
     // 模块 8：系统日志管理（方案 A：三分类 Tab 体系）
     // --------------------------------------------------------------------------
-    function renderLogsView(container) {
+    function renderLogsView(container, sub) {
+      const subTab = { operation: 'op', 'mail-log': 'mail', runtime: 'run' };
+      if (sub && subTab[sub]) state.logTab = subTab[sub];
       container.innerHTML = `
         <div class="section-card">
           <div class="section-card-header">
@@ -3597,6 +3803,57 @@
             </div>
           `
         },
+        migration: {
+          title: '数据库迁移',
+          desc: '预览并执行数据库引擎迁移，迁移前会保留当前数据库快照。',
+          content: `
+            <div style="max-width: 720px;">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;">
+                <div style="padding: 14px; background: #f8fafc; border: 1px solid var(--pm-border-color); border-radius: 8px;"><div class="section-desc">当前数据库</div><strong>SQLite · smail.db</strong><div class="section-desc" style="margin-top: 4px;">状态：运行中</div></div>
+                <div style="padding: 14px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;"><div class="section-desc">迁移保护</div><strong style="color: #1d4ed8;">迁移前自动备份</strong><div class="section-desc" style="margin-top: 4px;">失败时保留原库不切换</div></div>
+              </div>
+              <div class="form-group">
+                <label>目标数据库引擎</label>
+                <select id="migrationTargetType" class="form-control">
+                  <option value="sqlite" selected>SQLite（本地文件）</option>
+                  <option value="mysql">MySQL 8.0</option>
+                  <option value="postgresql">PostgreSQL 16</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>目标数据库名称</label>
+                <input id="migrationTargetName" type="text" class="form-control" value="smail_migrated" />
+                <div class="settings-field-hint">先执行预览，确认表数量和数据量后再开始迁移。</div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="previewDatabaseMigration()">预览迁移</button>
+                <button class="btn btn-primary" onclick="runDatabaseMigration()">开始迁移</button>
+              </div>
+              <div id="migrationStatus" class="section-desc" style="margin-top: 12px;"></div>
+            </div>
+          `
+        },
+        backups: {
+          title: '备份与回滚',
+          desc: '查看配置数据库备份、创建手动快照并在确认后回滚。',
+          content: `
+            <div style="max-width: 820px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div><strong>自动备份策略</strong><div class="section-desc" style="margin-top: 4px;">每天 09:15 执行，保留最近 14 份可恢复快照。</div></div>
+                <button class="btn btn-primary" onclick="createConfigBackup()">立即创建备份</button>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead><tr><th>备份时间</th><th>来源</th><th>大小</th><th>状态</th><th style="text-align: right;">操作</th></tr></thead>
+                  <tbody>
+                    ${state.configBackups.map(item => `<tr><td>${item.time}</td><td>${item.source}</td><td>${item.size}</td><td><span class="badge badge-success">${item.status}</span></td><td style="text-align: right;"><button class="btn btn-outline btn-sm" onclick="restoreConfigBackup('${item.id}')">回滚到此版本</button></td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div id="backupStatus" class="section-desc" style="margin-top: 12px;"></div>
+            </div>
+          `
+        },
         restart: {
           title: '系统服务重启与维护工具',
           desc: '查看服务运行状态并执行平滑热重载或完整重启。',
@@ -3638,6 +3895,43 @@
         status.textContent = `${labels[section] || '配置'}已保存`;
         status.style.color = '#059669';
       }
+    }
+
+    function previewDatabaseMigration() {
+      const target = document.getElementById('migrationTargetType')?.value || 'sqlite';
+      const name = document.getElementById('migrationTargetName')?.value.trim() || '未命名数据库';
+      const status = document.getElementById('migrationStatus');
+      if (!status) return;
+      status.textContent = `迁移预览：SQLite → ${target.toUpperCase()}「${name}」，预计迁移 18 张表、1,284 条记录。`;
+      status.style.color = '#2563eb';
+    }
+
+    function runDatabaseMigration() {
+      const status = document.getElementById('migrationStatus');
+      if (!status) return;
+      status.textContent = '迁移任务已提交：已创建迁移前快照，当前数据库仍保持在线。';
+      status.style.color = '#059669';
+    }
+
+    function createConfigBackup() {
+      const now = new Date();
+      const pad = value => String(value).padStart(2, '0');
+      const id = `backup-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+      state.configBackups.unshift({ id, time: now.toLocaleString('zh-CN', { hour12: false }), source: '手动备份', size: '18.4 MB', status: '可恢复' });
+      renderViewport();
+      const status = document.getElementById('backupStatus');
+      if (status) {
+        status.textContent = '手动备份已创建';
+        status.style.color = '#059669';
+      }
+    }
+
+    function restoreConfigBackup(id) {
+      const backup = state.configBackups.find(item => item.id === id);
+      const status = document.getElementById('backupStatus');
+      if (!backup || !status) return;
+      status.textContent = `已提交回滚到 ${backup.time} 的备份，服务将在确认后平滑重载。`;
+      status.style.color = '#d97706';
     }
 
     function testRelayConnection() {
