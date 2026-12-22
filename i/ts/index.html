@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smail UI 设计原型</title>
+  <style>
+    :root {
+      --bg: #eef3f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fbff;
+      --surface-muted: #f2f6fb;
+      --line: #dce5ef;
+      --line-strong: #c9d6e5;
+      --text: #17243a;
+      --text-2: #526174;
+      --text-3: #8190a4;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eaf2ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #7c3aed;
+      --shadow-sm: 0 6px 18px rgba(35, 58, 85, .06);
+      --shadow-md: 0 18px 46px rgba(35, 58, 85, .12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 22px 14px 16px;
+      background: linear-gradient(180deg, #f9fbfe 0%, #f3f7fc 100%);
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 22px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1d4ed8, #60a5fa);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
+    }
+
+    .brand strong { display: block; font-size: 19px; letter-spacing: -.4px; }
+    .brand span { display: block; margin-top: 2px; color: var(--text-3); font-size: 11px; }
+
+    .sidebar-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      margin: 0 4px 22px;
+      padding: 0 11px;
+      background: rgba(255, 255, 255, .76);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--text-3);
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .nav-label {
+      margin: 0 10px 7px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .nav-list { display: grid; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--text-2);
+      background: transparent;
+      text-align: left;
+      transition: .18s ease;
+    }
+
+    .nav-item:hover { color: var(--text); background: #eaf1f9; }
+    .nav-item.active { color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .nav-count { margin-left: auto; color: var(--text-3); font-size: 12px; }
+    .nav-item.active .nav-count { color: var(--primary); }
+
+    .sidebar-divider { height: 1px; margin: 20px 8px 16px; background: var(--line); }
+
+    .group-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      color: var(--text-2);
+      font-size: 13px;
+    }
+
+    .group-dot { width: 8px; height: 8px; border-radius: 50%; background: #7c3aed; }
+
+    .account-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+      padding: 12px 9px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, .7);
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #1d4ed8;
+      background: #dbeafe;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .account-copy { min-width: 0; flex: 1; }
+    .account-copy strong, .account-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-copy strong { font-size: 12px; }
+    .account-copy span { margin-top: 2px; color: var(--text-3); font-size: 11px; }
+
+    .settings-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 11px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--text-2);
+      background: transparent;
+      text-align: left;
+    }
+
+    .settings-button:hover { color: var(--primary); background: var(--primary-soft); }
+
+    .main-area { min-width: 0; min-height: 100vh; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 72px;
+      padding: 16px 28px;
+      background: rgba(255, 255, 255, .76);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .mobile-menu { display: none; }
+    .breadcrumbs { min-width: 180px; }
+    .breadcrumbs strong { display: block; font-size: 19px; letter-spacing: -.3px; }
+    .breadcrumbs span { display: block; margin-top: 3px; color: var(--text-3); font-size: 12px; }
+
+    .top-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(360px, 32vw);
+      height: 38px;
+      margin-left: auto;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--text-3);
+      background: var(--surface);
+    }
+
+    .top-search input { width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 13px; }
+
+    .status-pill, .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pill { color: #047857; background: #ecfdf5; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .chip.blue { color: #1d4ed8; background: #eaf2ff; }
+    .chip.green { color: #047857; background: #ecfdf5; }
+    .chip.orange { color: #b45309; background: #fff7ed; }
+    .chip.gray { color: var(--text-2); background: var(--surface-muted); }
+
+    .top-action {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text-2);
+      background: var(--surface);
+    }
+
+    .top-action:hover { color: var(--primary); border-color: #a9c6f8; background: var(--primary-soft); }
+
+    .content { max-width: 1500px; margin: 0 auto; padding: 28px; }
+
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .page-heading h1 { margin: 0; font-size: 28px; letter-spacing: -.6px; }
+    .page-heading p { margin: 8px 0 0; color: var(--text-2); font-size: 13px; }
+    .heading-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text-2);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    .button:hover { color: var(--text); border-color: var(--line-strong); background: var(--surface-soft); }
+    .button.primary { color: white; border-color: var(--primary); background: var(--primary); box-shadow: 0 8px 18px rgba(37, 99, 235, .2); }
+    .button.primary:hover { border-color: var(--primary-dark); background: var(--primary-dark); }
+    .button.ghost { border-color: transparent; background: transparent; }
+    .button.danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      padding: 24px 26px;
+      border: 1px solid #cfe0f8;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(115deg, #eaf3ff 0%, #f8fbff 70%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero h2 { margin: 0; font-size: 25px; letter-spacing: -.5px; }
+    .hero p { max-width: 660px; margin: 9px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.65; }
+    .hero-badges { display: flex; align-items: center; gap: 7px; margin-top: 15px; flex-wrap: wrap; }
+    .hero-illustration { display: grid; place-items: center; width: 150px; height: 120px; border-radius: 28px; color: #1d4ed8; background: rgba(255,255,255,.62); font-size: 54px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+
+    .stat-card, .panel, .settings-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card { padding: 17px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-2); font-size: 12px; font-weight: 700; }
+    .stat-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; font-size: 16px; background: var(--primary-soft); }
+    .stat-value { margin-top: 15px; font-size: 25px; font-weight: 800; letter-spacing: -.6px; }
+    .stat-note { margin-top: 6px; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+    .progress { height: 6px; margin-top: 13px; overflow: hidden; border-radius: 999px; background: #e7eef7; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2563eb, #60a5fa); }
+
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 16px; margin-top: 16px; }
+    .panel { overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 19px; border-bottom: 1px solid var(--line); }
+    .panel-head h3 { margin: 0; font-size: 15px; }
+    .panel-head span { color: var(--text-3); font-size: 12px; }
+    .panel-body { padding: 17px 19px; }
+
+    .mail-table { width: 100%; border-collapse: collapse; }
+    .mail-table th { padding: 0 12px 11px; color: var(--text-3); font-size: 11px; font-weight: 700; text-align: left; }
+    .mail-table td { padding: 13px 12px; border-top: 1px solid #edf2f7; vertical-align: middle; font-size: 12px; }
+    .mail-table tr:hover td { background: #f8fbff; }
+    .mail-sender { display: flex; align-items: center; gap: 9px; min-width: 175px; }
+    .sender-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: #1d4ed8; background: #dbeafe; font-size: 11px; font-weight: 800; }
+    .sender-copy strong, .sender-copy span { display: block; }
+    .sender-copy strong { font-size: 12px; }
+    .sender-copy span { margin-top: 3px; color: var(--text-3); font-size: 11px; }
+    .subject { max-width: 410px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .subject strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .subject span { display: block; margin-top: 3px; overflow: hidden; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
+
+    .activity-list { display: grid; gap: 16px; }
+    .activity { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+    .activity-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: #1d4ed8; background: var(--primary-soft); font-size: 13px; }
+    .activity strong { display: block; font-size: 12px; }
+    .activity span { display: block; margin-top: 4px; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 13px; border-bottom: 1px solid var(--line); background: #fbfdff; }
+    .toolbar-spacer { flex: 1; }
+    .select { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text-2); background: var(--surface); font-size: 12px; }
+
+    .list-row { display: grid; grid-template-columns: 28px 30px minmax(150px, .7fr) minmax(260px, 1.55fr) 90px; align-items: center; gap: 10px; min-height: 76px; padding: 0 17px; border-bottom: 1px solid #edf2f7; background: var(--surface); }
+    .list-row:hover { background: #f8fbff; }
+    .list-row.unread { background: #fbfdff; }
+    .list-row.unread .row-main strong, .list-row.unread .row-sender { font-weight: 800; color: var(--text); }
+    .row-main { min-width: 0; }
+    .row-main strong, .row-main span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-main strong { font-size: 13px; }
+    .row-main span { margin-top: 4px; color: var(--text-3); font-size: 11px; }
+    .row-sender { overflow: hidden; color: var(--text-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .row-time { color: var(--text-3); font-size: 11px; text-align: right; }
+
+    .detail-card { max-width: 980px; margin: 0 auto; padding: 28px; }
+    .detail-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .detail-meta h1 { margin: 0 0 9px; font-size: 25px; }
+    .detail-meta p { margin: 0; color: var(--text-2); font-size: 12px; }
+    .detail-content { padding-top: 28px; color: #2b3950; font-size: 14px; line-height: 1.85; }
+    .detail-content .info-box { margin: 20px 0; padding: 16px; border: 1px solid #cfe0f8; border-radius: 12px; background: #f5f9ff; }
+    .detail-actions { display: flex; gap: 8px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+    .compose-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; }
+    .compose-card { padding: 21px; }
+    .form-grid { display: grid; gap: 14px; }
+    .form-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 12px; }
+    .form-row label { color: var(--text-2); font-size: 13px; font-weight: 700; }
+    .field, .editor { width: 100%; border: 1px solid var(--line); border-radius: 10px; outline: 0; color: var(--text); background: var(--surface-soft); }
+    .field { height: 38px; padding: 0 12px; }
+    .editor { min-height: 310px; padding: 15px; resize: vertical; line-height: 1.7; }
+    .field:focus, .editor:focus, .sidebar-search:focus-within, .top-search:focus-within { border-color: #9fc1fa; box-shadow: 0 0 0 3px #eaf2ff; }
+    .compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
+    .compose-footer span { color: var(--text-3); font-size: 11px; }
+    .compose-actions { display: flex; gap: 8px; }
+
+    .settings-layout { display: grid; grid-template-columns: 226px minmax(0, 1fr); min-height: 680px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-md); }
+    .settings-nav { padding: 18px 12px; border-right: 1px solid var(--line); background: #f8fbff; }
+    .settings-nav-title { margin: 0 10px 13px; color: var(--text-3); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+    .settings-nav button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 37px; margin: 3px 0; padding: 0 10px; border: 0; border-radius: 9px; color: var(--text-2); background: transparent; text-align: left; font-size: 12px; }
+    .settings-nav button:hover { background: #eaf1f9; color: var(--text); }
+    .settings-nav button.active { color: var(--primary); background: var(--primary-soft); font-weight: 800; }
+    .settings-content { min-width: 0; padding: 27px; overflow: auto; }
+    .settings-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
+    .settings-header h2 { margin: 0; font-size: 22px; }
+    .settings-header p { margin: 7px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.55; }
+    .settings-section { display: grid; gap: 12px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 62px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+    .setting-row strong, .setting-row span { display: block; }
+    .setting-row strong { font-size: 13px; }
+    .setting-row span { margin-top: 4px; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+    .toggle { position: relative; flex: 0 0 42px; width: 42px; height: 24px; border: 0; border-radius: 999px; background: #cbd5e1; }
+    .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,.18); transition: .18s ease; }
+    .toggle.on { background: var(--primary); }
+    .toggle.on::after { left: 21px; }
+    .settings-alert { padding: 13px 15px; border: 1px solid #bfdbfe; border-radius: 11px; color: #1e40af; background: #eff6ff; font-size: 12px; line-height: 1.6; }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: 0 13px 12px; color: var(--text-3); font-size: 11px; text-align: left; }
+    .data-table td { padding: 14px 13px; border-top: 1px solid #edf2f7; font-size: 12px; }
+    .data-table tr:hover td { background: #f8fbff; }
+    .role { color: #1d4ed8; font-weight: 700; }
+    .table-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .mini-button { padding: 5px 8px; border: 0; border-radius: 7px; color: var(--primary); background: var(--primary-soft); font-size: 11px; }
+    .mini-button.danger { color: #b91c1c; background: #fff1f2; }
+
+    .log-filters { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid var(--line); background: #fbfdff; }
+    .log-event { display: flex; align-items: center; gap: 9px; }
+    .log-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+    .log-dot.warning { background: var(--warning); }
+    .log-dot.danger { background: var(--danger); }
+
+    .empty { display: grid; place-items: center; min-height: 240px; padding: 24px; color: var(--text-3); text-align: center; }
+    .empty-icon { margin-bottom: 11px; font-size: 38px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; max-width: 300px; padding: 12px 15px; border: 1px solid #bbf7d0; border-radius: 11px; color: #166534; background: #f0fdf4; box-shadow: var(--shadow-md); font-size: 12px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .prototype-switcher { display: flex; align-items: center; gap: 5px; margin-left: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .prototype-switcher button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 7px; color: var(--text-3); background: transparent; font-size: 11px; }
+    .prototype-switcher button.active { color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    body.mobile-preview .app-shell { width: 390px; min-height: 844px; margin: 18px auto; overflow: hidden; border: 8px solid #1f2937; border-radius: 30px; box-shadow: 0 22px 60px rgba(15, 23, 42, .28); }
+    body.mobile-preview .sidebar { display: none; }
+    body.mobile-preview .app-shell { display: block; }
+    body.mobile-preview .topbar { min-height: 62px; padding: 12px 15px; }
+    body.mobile-preview .mobile-menu { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; color: var(--text-2); background: var(--surface); }
+    body.mobile-preview .top-search, body.mobile-preview .status-pill, body.mobile-preview .top-action { display: none; }
+    body.mobile-preview .breadcrumbs { min-width: 0; }
+    body.mobile-preview .breadcrumbs strong { font-size: 16px; }
+    body.mobile-preview .content { padding: 18px 14px 28px; }
+    body.mobile-preview .page-heading { display: block; }
+    body.mobile-preview .page-heading h1 { font-size: 23px; }
+    body.mobile-preview .heading-actions { margin-top: 14px; }
+    body.mobile-preview .hero { display: block; padding: 19px; }
+    body.mobile-preview .hero-illustration { display: none; }
+    body.mobile-preview .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    body.mobile-preview .stat-card { padding: 13px; }
+    body.mobile-preview .stat-value { font-size: 20px; }
+    body.mobile-preview .two-col, body.mobile-preview .compose-layout { grid-template-columns: 1fr; }
+    body.mobile-preview .two-col .panel:nth-child(2) { display: none; }
+    body.mobile-preview .mail-table th:nth-child(2), body.mobile-preview .mail-table td:nth-child(2), body.mobile-preview .mail-table th:nth-child(4), body.mobile-preview .mail-table td:nth-child(4) { display: none; }
+    body.mobile-preview .mail-table td, body.mobile-preview .mail-table th { padding-left: 4px; padding-right: 4px; }
+    body.mobile-preview .list-row { grid-template-columns: 24px 26px minmax(0, 1fr) 55px; gap: 7px; min-height: 74px; padding: 0 10px; }
+    body.mobile-preview .list-row .row-sender { display: none; }
+    body.mobile-preview .settings-layout { display: block; min-height: 0; }
+    body.mobile-preview .settings-nav { display: flex; gap: 6px; padding: 10px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    body.mobile-preview .settings-nav-title { display: none; }
+    body.mobile-preview .settings-nav button { flex: 0 0 auto; width: auto; padding: 0 11px; }
+    body.mobile-preview .settings-content { padding: 18px 14px; }
+    body.mobile-preview .detail-card { padding: 19px; }
+    body.mobile-preview .detail-meta { display: block; }
+    body.mobile-preview .detail-meta .chip { margin-top: 12px; }
+    body.mobile-preview .form-row { grid-template-columns: 1fr; gap: 6px; }
+
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 218px minmax(0, 1fr); }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .two-col .panel:nth-child(2) { display: none; }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .mobile-menu { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; color: var(--text-2); background: var(--surface); }
+      .topbar { padding: 12px 15px; }
+      .top-search, .status-pill { display: none; }
+      .breadcrumbs { min-width: 0; }
+      .breadcrumbs strong { font-size: 16px; }
+      .content { padding: 18px 14px 28px; }
+      .page-heading { display: block; }
+      .heading-actions { margin-top: 14px; }
+      .hero { display: block; padding: 19px; }
+      .hero-illustration { display: none; }
+      .stat-grid { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 20px; }
+      .compose-layout { grid-template-columns: 1fr; }
+      .settings-layout { display: block; min-height: 0; }
+      .settings-nav { display: flex; gap: 6px; padding: 10px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .settings-nav-title { display: none; }
+      .settings-nav button { flex: 0 0 auto; width: auto; padding: 0 11px; }
+      .settings-content { padding: 18px 14px; }
+      .list-row { grid-template-columns: 24px 26px minmax(0, 1fr) 55px; gap: 7px; min-height: 74px; padding: 0 10px; }
+      .list-row .row-sender { display: none; }
+      .mail-table th:nth-child(2), .mail-table td:nth-child(2), .mail-table th:nth-child(4), .mail-table td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><strong>Smail</strong><span>企业级轻量安全邮件系统</span></div>
+      </div>
+      <label class="sidebar-search"><span>⌕</span><input id="sideSearch" type="search" placeholder="搜索邮件或联系人"></label>
+      <div class="nav-label">邮件箱夹</div>
+      <nav id="mailNav" class="nav-list"></nav>
+      <div class="sidebar-divider"></div>
+      <div class="nav-label">智能分组</div>
+      <div class="group-row"><span class="group-dot"></span><span>研发团队群组</span></div>
+      <div class="group-row"><span class="group-dot" style="background:#10b981"></span><span>系统通知</span></div>
+      <div class="account-card">
+        <div class="avatar">管</div>
+        <div class="account-copy"><strong>admin@example.com</strong><span>超级管理员 · 在线</span></div>
+        <span style="color:#10b981;font-size:11px">●</span>
+      </div>
+      <button class="settings-button" data-route="settings"><span>⚙</span><span>系统设置</span><span style="margin-left:auto;color:var(--text-3)">V2.14.0</span></button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="mobileMenu" class="mobile-menu" type="button">☰</button>
+        <div class="breadcrumbs"><strong id="pageTitle">工作台</strong><span id="pageSubtitle">邮件工作台 / 运行概览</span></div>
+        <label class="top-search"><span>⌕</span><input id="topSearch" type="search" placeholder="全文搜索邮件或联系人"></label>
+        <span class="status-pill"><span class="status-dot"></span>系统运行正常</span>
+        <div class="prototype-switcher" aria-label="预览尺寸">
+          <button type="button" data-preview="desktop" class="active">桌面</button>
+          <button type="button" data-preview="mobile">手机</button>
+        </div>
+        <button class="top-action" type="button" data-toast="通知中心暂时没有新的提醒">♢</button>
+      </header>
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const mailbox = [
+      { route: 'workspace', icon: '⌂', label: '工作台' },
+      { route: 'list', icon: '▣', label: '收件箱', count: '12' },
+      { route: 'sent', icon: '➤', label: '已发送' },
+      { route: 'drafts', icon: '▤', label: '草稿箱', count: '2' },
+      { route: 'spam', icon: '⊘', label: '垃圾邮件' },
+      { route: 'trash', icon: '▱', label: '已删除' }
+    ];
+
+    const settingsGroups = [
+      { id: 'security', icon: '◈', label: '安全', hint: '账号与登录保护' },
+      { id: 'client', icon: '↔', label: '邮件客户端', hint: '协议授权' },
+      { id: 'notification', icon: '✦', label: '系统通知发信', hint: '逐账号授权' },
+      { id: 'config', icon: '⚙', label: '配置管理', hint: '服务与运行配置' },
+      { id: 'group', icon: '▣', label: '邮箱分组', hint: '分组管理' },
+      { id: 'rule', icon: '⌁', label: '邮件规则', hint: '自动处理规则' },
+      { id: 'users', icon: '♙', label: '用户管理', hint: '账号与权限' },
+      { id: 'plugins', icon: '✣', label: '插件', hint: '扩展功能管理' },
+      { id: 'logs', icon: '▤', label: '日志', hint: '操作与运行记录' },
+      { id: 'widgets', icon: '▦', label: '工作台小组件', hint: '首页卡片偏好' }
+    ];
+
+    const mailRows = [
+      { initials: '运', color: '#dbeafe', sender: '系统自动化运维中心', email: 'ops@smail.local', subject: '[服务监控] 当前 Smail 服务运行平稳', snippet: '所有 SMTP / IMAP 端口响应低于 12ms，最近一次巡检已完成。', time: '10:45', unread: true },
+      { initials: 'G', color: '#dcfce7', sender: 'Google Workspace', email: 'workspace-noreply@google.com', subject: 'DMARC 聚合报告已送达', snippet: '域安全认证本周期通过验证，报告已生成。', time: '09:12', unread: false },
+      { initials: 'GH', color: '#ede9fe', sender: 'GitHub Notifications', email: 'notifications@github.com', subject: '[smail-core] Pull Request #142', snippet: '优化设置抽屉双栏自适应排布已合并。', time: '昨天', unread: false },
+      { initials: '财', color: '#fef3c7', sender: '财务共享中心', email: 'finance@example.com', subject: '12 月邮件服务费用确认', snippet: '请核对本月外发邮件量和中继使用情况。', time: '昨天', unread: true }
+    ];
+
+    let currentRoute = 'workspace';
+    let activeSettings = 'security';
+    let toastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function renderMailNav() {
+      document.getElementById('mailNav').innerHTML = mailbox.map(item => `
+        <button class="nav-item ${currentRoute === item.route ? 'active' : ''}" data-route="${item.route}">
+          <span class="nav-icon">${item.icon}</span><span>${item.label}</span>${item.count ? `<span class="nav-count">${item.count}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function statCard(icon, label, value, note, width, tone) {
+      return `<article class="stat-card"><div class="stat-top"><span>${icon} ${label}</span><span class="chip ${tone || 'blue'}">正常</span></div><div class="stat-value">${value}</div><div class="stat-note">${note}</div>${width ? `<div class="progress"><span style="width:${width}%"></span></div>` : ''}</article>`;
+    }
+
+    function mailTable(rows = mailRows) {
+      return `<table class="mail-table"><thead><tr><th>邮件</th><th>发件人</th><th>主题</th><th>状态</th><th>时间</th></tr></thead><tbody>${rows.map(row => `
+        <tr data-mail="${row.subject}"><td><div class="mail-sender"><span class="sender-avatar" style="background:${row.color}">${row.initials}</span><div class="sender-copy"><strong>${row.sender}</strong><span>${row.email}</span></div></div></td><td>${row.unread ? '<span class="chip blue">未读</span>' : '<span class="chip gray">已读</span>'}</td><td><div class="subject"><strong>${row.subject}</strong><span>${row.snippet}</span></div></td><td><span class="chip green">已接收</span></td><td style="color:var(--text-3)">${row.time}</td></tr>
+      `).join('')}</tbody></table>`;
+    }
+
+    function workspaceView() {
+      return `<div class="page-heading"><div><h1>研发团队群组</h1><p>集中查看邮件状态、账号安全和服务运行概览。</p></div><div class="heading-actions"><button class="button" data-toast="工作台数据已刷新">↻ 刷新数据</button><button class="button primary" data-route="compose">✎ 写邮件</button></div></div>
+        <section class="hero"><div><h2>今天的邮件工作台</h2><p>系统运行平稳，最近 24 小时收发信统计已经更新。你可以从这里进入收件箱、查看安全状态，或直接处理待办邮件。</p><div class="hero-badges"><span class="chip green">● TLS 1.3 已启用</span><span class="chip blue">最近同步 2 分钟前</span><span class="chip gray">当前账号 admin@example.com</span></div></div><div class="hero-illustration">✉</div></section>
+        <section class="stat-grid">${statCard('▣', '邮件总量', '128 封', '当前账号保留的邮件数量', 24, 'blue')}${statCard('◒', '存储空间', '2.4 GB', '展示用量约 24%，当前不代表硬性配额', 24, 'green')}${statCard('↗', '近 24 小时吞吐', '4,920 封', '收信 3,720 封 · 发信 1,200 封', 0, 'blue')}${statCard('◈', '邮件认证异常', '48 封', 'SPF / DKIM 未通过的收信记录', 0, 'orange')}</section>
+        <section class="two-col"><article class="panel"><div class="panel-head"><div><h3>最近邮件</h3><span>按最新时间排序</span></div><button class="button ghost" data-route="list">查看全部</button></div><div class="panel-body" style="padding:8px 10px 11px">${mailTable(mailRows.slice(0, 3))}</div></article><article class="panel"><div class="panel-head"><div><h3>运行动态</h3><span>最近 24 小时</span></div><span class="chip green">运行正常</span></div><div class="panel-body"><div class="activity-list"><div class="activity"><div class="activity-icon">✓</div><div><strong>邮件监听服务正常</strong><span>SMTP、IMAP 端口均已通过最近一次健康检查。</span></div></div><div class="activity"><div class="activity-icon">↻</div><div><strong>配置同步完成</strong><span>系统配置在 10:43 完成保存，当前版本已经生效。</span></div></div><div class="activity"><div class="activity-icon">!</div><div><strong>发现邮件认证异常</strong><span>有 48 封收信记录未通过 SPF 或 DKIM 检查，建议查看日志。</span></div></div></div></div></article></section>`;
+    }
+
+    function listView(kind = '收件箱') {
+      const title = kind === '已发送' ? '已发送' : kind === '草稿箱' ? '草稿箱' : kind;
+      const rows = kind === '草稿箱' ? mailRows.slice(0, 2).map(row => ({ ...row, subject: '未完成的邮件草稿', snippet: '继续编辑这封邮件，完成后可以发送。', time: '昨天' })) : mailRows;
+      return `<div class="page-heading"><div><h1>${title}</h1><p>集中处理邮件、批量标记和分组操作。</p></div><div class="heading-actions"><button class="button" data-toast="邮件列表已刷新">↻ 刷新</button><button class="button primary" data-route="compose">✎ 写邮件</button></div></div><article class="panel"><div class="toolbar"><button class="button" data-toast="已选中本页邮件">□ 全选</button><button class="button" data-toast="已标记为已读">标记已读</button><button class="button" data-toast="移动功能已打开">移动到</button><span class="toolbar-spacer"></span><select class="select"><option>全部状态</option><option>仅未读</option><option>仅已读</option></select></div>${rows.map(row => `<div class="list-row ${row.unread ? 'unread' : ''}"><input type="checkbox" aria-label="选择邮件"><span style="color:#f59e0b;font-size:16px">${row.unread ? '★' : '☆'}</span><div class="row-sender">${row.sender}</div><div class="row-main"><strong>${row.subject}</strong><span>${row.snippet}</span></div><div class="row-time">${row.time}</div></div>`).join('')}</article>`;
+    }
+
+    function detailView() {
+      return `<div class="page-heading"><div><h1>邮件详情</h1><p>查看邮件内容、投递信息和安全检查结果。</p></div><div class="heading-actions"><button class="button" data-route="list">← 返回列表</button><button class="button primary" data-route="compose">↗ 回复</button></div></div><article class="panel detail-card"><div class="detail-meta"><div><h1>[服务监控] 当前 Smail 服务运行平稳</h1><p>系统自动化运维中心 · ops@smail.local · 2026 年 12 月 22 日 10:45</p></div><span class="chip green">已通过邮件认证</span></div><div class="detail-content"><p>管理员您好，当前 Smail 服务运行平稳，最近一次健康检查已经完成。</p><div class="info-box"><strong>服务摘要</strong><p>SMTP 和 IMAP 监听端口响应正常，当前没有检测到排队积压。最近 24 小时系统发信 1,200 封，收信 3,720 封。</p></div><p>本邮件由系统自动化运维中心发送。你可以在系统设置的日志页面查看完整运行记录。</p></div><div class="detail-actions"><button class="button primary" data-toast="已标记为已读">标记已读</button><button class="button" data-toast="发件人已加入信任名单">信任发件人</button><button class="button danger" data-toast="邮件已移入回收站">删除邮件</button></div></article>`;
+    }
+
+    function composeView() {
+      return `<div class="page-heading"><div><h1>写邮件</h1><p>使用清晰的收件人、主题和正文区域完成发信。</p></div><div class="heading-actions"><span class="chip gray">草稿自动保存已开启</span></div></div><div class="compose-layout"><article class="panel compose-card"><div class="form-grid"><div class="form-row"><label>收件人</label><input class="field" placeholder="输入邮箱地址，多个地址用逗号分隔" value="finance@example.com"></div><div class="form-row"><label>抄送</label><input class="field" placeholder="可选"></div><div class="form-row"><label>主题</label><input class="field" placeholder="输入邮件主题" value="12 月邮件服务费用确认"></div><div class="form-row" style="align-items:start"><label style="padding-top:12px">正文</label><textarea class="editor">您好，\n\n请协助核对本月外发邮件量和中继使用情况。\n\n谢谢。</textarea></div></div><div class="compose-footer"><span>当前发件账号 admin@example.com</span><div class="compose-actions"><button class="button" data-toast="草稿已保存">保存草稿</button><button class="button primary" data-toast="邮件已进入发送队列">发送邮件</button></div></div></article><aside class="panel"><div class="panel-head"><div><h3>发信检查</h3><span>发送前自动检查</span></div></div><div class="panel-body"><div class="activity-list"><div class="activity"><div class="activity-icon">✓</div><div><strong>发件地址可用</strong><span>当前账号已完成发信授权。</span></div></div><div class="activity"><div class="activity-icon">✓</div><div><strong>中继服务正常</strong><span>SMTP 中继配置已通过连通性检查。</span></div></div><div class="activity"><div class="activity-icon">i</div><div><strong>附件大小限制</strong><span>单封邮件附件建议控制在 25 MB 以内。</span></div></div></div></div></aside></div>`;
+    }
+
+    function settingsContent(section) {
+      const map = {
+        security: { title: '安全', desc: '管理当前账号的登录保护、安全验证和恢复方式。', body: `<div class="settings-alert">安全设置会影响账号登录和密码恢复。修改安全策略后，系统可能要求重新验证身份。</div><div class="settings-section"><div class="setting-row"><div><strong>登录二次验证</strong><span>登录时要求使用手机动态码或安全密钥。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>安全码</strong><span>已配置安全码，可用于高风险操作验证。</span></div><span class="chip green">已配置</span></div><div class="setting-row"><div><strong>密保问题</strong><span>用于普通账号的密码恢复和身份确认。</span></div><button class="button" data-toast="已打开密保问题设置">管理</button></div><div class="setting-row"><div><strong>外部安全邮箱</strong><span>用于接收安全提醒和恢复验证邮件。</span></div><button class="button" data-toast="已打开外部安全邮箱设置">管理</button></div><div class="setting-row"><div><strong>安全密钥</strong><span>使用 WebAuthn 安全密钥加强登录保护。</span></div><button class="button" data-toast="已打开安全密钥设置">管理</button></div></div>` },
+        client: { title: '邮件客户端', desc: '管理当前账号在桌面客户端或移动客户端中的协议授权。', body: `<div class="settings-section"><div class="setting-row"><div><strong>IMAP 访问</strong><span>允许客户端同步收件箱、已发送和自定义分组。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>SMTP 发信</strong><span>允许客户端通过 Smail SMTP 服务发送邮件。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>已配置客户端</strong><span>Windows Outlook · 最近使用 12 分钟前</span></div><button class="button" data-toast="已打开客户端管理">查看</button></div></div>` },
+        notification: { title: '系统通知发信', desc: '设置系统通知的发件账号和授权范围。', body: `<div class="settings-section"><div class="setting-row"><div><strong>系统通知发信</strong><span>允许系统发送登录提醒、服务告警和配置变更通知。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>通知发件地址</strong><span>system-notification@example.com</span></div><button class="button" data-toast="已打开发件地址设置">修改</button></div><div class="setting-row"><div><strong>通知接收人</strong><span>当前账号、部署管理员和指定安全邮箱。</span></div><button class="button" data-toast="已打开通知接收人设置">管理</button></div></div>` },
+        config: { title: '配置管理', desc: '按服务领域管理 Smail 运行配置，危险操作需要额外确认。', body: `<div class="settings-alert">配置变更会写入操作记录。数据库迁移、备份回滚和服务重启只对具备对应权限的管理员显示。</div><div class="settings-section"><div class="setting-row"><div><strong>基础配置</strong><span>站点名称、默认语言、时区和运行目录。</span></div><button class="button" data-toast="已打开基础配置">进入</button></div><div class="setting-row"><div><strong>邮件配置</strong><span>邮件监听、收发信策略和默认限制。</span></div><button class="button" data-toast="已打开邮件配置">进入</button></div><div class="setting-row"><div><strong>SMTP 中继配置</strong><span>外部中继服务器、认证方式和连接安全。</span></div><button class="button" data-toast="已打开 SMTP 中继配置">进入</button></div><div class="setting-row"><div><strong>SSL 配置</strong><span>证书、私钥和 HTTPS 访问策略。</span></div><button class="button" data-toast="已打开 SSL 配置">进入</button></div><div class="setting-row"><div><strong>维护操作</strong><span>数据库迁移、备份回滚和服务重启。</span></div><button class="button danger" data-toast="维护操作需要二次确认">查看</button></div></div>` },
+        group: { title: '邮箱分组', desc: '管理收件箱中的自定义分组和分组规则。', body: `<div class="settings-section"><div class="setting-row"><div><strong>研发团队群组</strong><span>包含 48 封邮件 · 默认显示在侧边栏</span></div><button class="button" data-toast="已打开分组设置">编辑</button></div><div class="setting-row"><div><strong>系统通知</strong><span>包含 16 封邮件 · 自动归档系统通知</span></div><button class="button" data-toast="已打开分组设置">编辑</button></div><button class="button primary" data-toast="已创建新的邮箱分组">＋ 新建分组</button></div>` },
+        rule: { title: '邮件规则', desc: '按发件人、主题和邮件地址自动执行标记、移动或转发。', body: `<div class="settings-section"><div class="setting-row"><div><strong>系统告警自动归档</strong><span>发件人包含 ops@smail.local 时移动到“系统通知”。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>财务邮件标记重要</strong><span>主题包含“费用”时自动添加重要标记。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>外部发件人风险提示</strong><span>对未加入信任名单的发件人显示安全提醒。</span></div><button class="toggle on" data-toggle></button></div><button class="button primary" data-toast="已创建新的邮件规则">＋ 新建规则</button></div>` },
+        users: { title: '用户管理', desc: '管理账号、角色、分组和外部邮箱授权。', body: `<div class="settings-section"><div class="panel" style="box-shadow:none"><div class="toolbar"><button class="button primary" data-toast="已打开新建账号表单">＋ 新建账号</button><span class="toolbar-spacer"></span><input class="field" style="width:220px;height:34px" placeholder="搜索账号"></div><table class="data-table"><thead><tr><th>账号</th><th>角色</th><th>状态</th><th>最近登录</th><th></th></tr></thead><tbody><tr><td><strong>admin@example.com</strong><br><span style="color:var(--text-3)">超级管理员</span></td><td class="role">超级管理员</td><td><span class="chip green">正常</span></td><td>今天 10:42</td><td><div class="table-actions"><button class="mini-button">编辑</button><button class="mini-button">安全</button></div></td></tr><tr><td><strong>dev@example.com</strong><br><span style="color:var(--text-3)">研发团队</span></td><td class="role">普通用户</td><td><span class="chip green">正常</span></td><td>昨天 18:16</td><td><div class="table-actions"><button class="mini-button">编辑</button><button class="mini-button danger">停用</button></div></td></tr><tr><td><strong>notify@example.com</strong><br><span style="color:var(--text-3)">系统通知</span></td><td class="role">通知账号</td><td><span class="chip orange">受限</span></td><td>12 月 20 日</td><td><div class="table-actions"><button class="mini-button">编辑</button><button class="mini-button">安全</button></div></td></tr></tbody></table></div></div>` },
+        plugins: { title: '插件', desc: '查看已安装插件和插件运行权限。', body: `<div class="settings-section"><div class="setting-row"><div><strong>垃圾邮件拦截</strong><span>已启用 · 最近一次模型更新为 12 月 18 日</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>企业微信通知</strong><span>未配置通知地址，当前不会发送消息。</span></div><button class="button" data-toast="已打开插件配置">配置</button></div><div class="setting-row"><div><strong>插件运行日志</strong><span>插件产生的错误和状态变更会写入运行日志。</span></div><button class="button" data-route="logs">查看日志</button></div></div>` },
+        logs: { title: '日志', desc: '按业务类型查看操作记录、收发信记录和运行日志。', body: `<div class="panel" style="box-shadow:none"><div class="log-filters"><select class="select"><option>全部日志</option><option>操作记录</option><option>收发信记录</option><option>运行日志</option></select><select class="select"><option>最近 24 小时</option><option>最近 7 天</option><option>最近 30 天</option></select><span class="toolbar-spacer"></span><button class="button" data-toast="日志已导出">导出</button></div><table class="data-table"><thead><tr><th>时间</th><th>类型</th><th>事件</th><th>结果</th><th>来源</th></tr></thead><tbody><tr><td>10:43:18</td><td><span class="log-event"><span class="log-dot"></span>操作记录</span></td><td>保存 SMTP 中继配置</td><td><span class="chip green">成功</span></td><td>admin@example.com</td></tr><tr><td>10:42:57</td><td><span class="log-event"><span class="log-dot"></span>运行日志</span></td><td>IMAP 监听服务健康检查</td><td><span class="chip green">正常</span></td><td>system</td></tr><tr><td>10:39:22</td><td><span class="log-event"><span class="log-dot warning"></span>收发信记录</span></td><td>收信邮件 SPF / DKIM 检查未通过</td><td><span class="chip orange">待核查</span></td><td>mail-gateway</td></tr></tbody></table></div>` },
+        widgets: { title: '工作台小组件', desc: '选择收件箱工作台顶部要显示的统计卡片。', body: `<div class="settings-alert">小组件偏好只保存在当前浏览器。关闭卡片只影响显示，不会停止统计接口。</div><div class="settings-section"><div class="setting-row"><div><strong>存储空间</strong><span>显示当前账号邮件体积和邮件数量。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>邮件吞吐</strong><span>显示最近 24 小时的收信和发信数量。</span></div><button class="toggle on" data-toggle></button></div><div class="setting-row"><div><strong>邮件认证异常</strong><span>显示 SPF / DKIM 未通过的收信数量。</span></div><button class="toggle on" data-toggle></button></div><button class="button" data-toast="已恢复全部工作台卡片">恢复全部显示</button></div>` }
+      };
+      const item = map[section] || map.security;
+      return `<div class="settings-header"><div><h2>${item.title}</h2><p>${item.desc}</p></div><button class="button" data-toast="设置页面已刷新">↻ 刷新</button></div>${item.body}`;
+    }
+
+    function settingsView() {
+      return `<div class="page-heading"><div><h1>系统设置</h1><p>统一管理账号安全、邮件服务和系统运行配置。</p></div><div class="heading-actions"><span class="chip blue">当前账号：超级管理员</span></div></div><section class="settings-layout"><nav class="settings-nav"><div class="settings-nav-title">系统设置分类</div>${settingsGroups.map(item => `<button class="${activeSettings === item.id ? 'active' : ''}" data-settings="${item.id}"><span>${item.icon}</span><span>${item.label}</span></button>`).join('')}</nav><div class="settings-content">${settingsContent(activeSettings)}</div></section>`;
+    }
+
+    function render() {
+      const titles = { workspace: ['工作台', '邮件工作台 / 运行概览'], list: ['收件箱', '邮件箱夹 / 收件箱'], sent: ['已发送', '邮件箱夹 / 已发送'], drafts: ['草稿箱', '邮件箱夹 / 草稿箱'], spam: ['垃圾邮件', '邮件箱夹 / 垃圾邮件'], trash: ['已删除', '邮件箱夹 / 已删除'], detail: ['邮件详情', '收件箱 / 邮件详情'], compose: ['写邮件', '邮件工作台 / 新建邮件'], settings: ['系统设置', '系统设置 / 账号与服务管理'] };
+      const title = titles[currentRoute] || titles.workspace;
+      document.getElementById('pageTitle').textContent = title[0];
+      document.getElementById('pageSubtitle').textContent = title[1];
+      document.getElementById('content').innerHTML = currentRoute === 'workspace' ? workspaceView() : currentRoute === 'list' ? listView('收件箱') : currentRoute === 'sent' ? listView('已发送') : currentRoute === 'drafts' ? listView('草稿箱') : currentRoute === 'detail' ? detailView() : currentRoute === 'compose' ? composeView() : currentRoute === 'settings' ? settingsView() : listView(title[0]);
+      renderMailNav();
+      bindInteractions();
+    }
+
+    function bindInteractions() {
+      document.querySelectorAll('[data-route]').forEach(element => element.addEventListener('click', () => { currentRoute = element.dataset.route; render(); }));
+      document.querySelectorAll('[data-settings]').forEach(element => element.addEventListener('click', () => { activeSettings = element.dataset.settings; render(); }));
+      document.querySelectorAll('[data-toast]').forEach(element => element.addEventListener('click', () => showToast(element.dataset.toast)));
+      document.querySelectorAll('[data-toggle]').forEach(element => element.addEventListener('click', () => { element.classList.toggle('on'); showToast(element.classList.contains('on') ? '设置已开启' : '设置已关闭'); }));
+      document.querySelectorAll('.list-row, .mail-table tbody tr').forEach(element => element.addEventListener('click', event => { if (event.target.closest('input,button')) return; currentRoute = 'detail'; render(); }));
+      const searchInputs = [document.getElementById('topSearch'), document.getElementById('sideSearch')];
+      searchInputs.forEach(input => input?.addEventListener('input', event => { const keyword = event.target.value.trim().toLowerCase(); document.querySelectorAll('.list-row, .mail-table tbody tr').forEach(row => { row.style.display = !keyword || row.textContent.toLowerCase().includes(keyword) ? '' : 'none'; }); }));
+    }
+
+    document.querySelectorAll('[data-preview]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('[data-preview]').forEach(item => item.classList.remove('active')); button.classList.add('active'); document.body.classList.toggle('mobile-preview', button.dataset.preview === 'mobile'); }));
+    document.getElementById('mobileMenu').addEventListener('click', () => showToast('手机预览中使用顶部分类切换，正式版会打开侧边抽屉'));
+    render();
+  </script>
+</body>
+</html>
