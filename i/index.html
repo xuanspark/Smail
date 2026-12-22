@@ -3441,25 +3441,124 @@
     // 模块 10：配置管理基础页面
     // --------------------------------------------------------------------------
     function renderConfigView(container, sub) {
-      const titles = {
-        base: '基础系统参数配置',
-        mail: '核心邮件协议服务配置 (IMAP / SMTP)',
-        relay: '公网 SMTP 邮件中继配置',
-        ssl: 'SSL 证书与 TLS 加密管理',
-        restart: '系统服务重启与维护工具'
-      };
-      container.innerHTML = `
-        <div class="section-card">
-          <div class="section-card-header">
-            <div>
-              <div class="section-title">⚙️ ${titles[sub] || '系统基础配置'}</div>
-              <div class="section-desc">修改底层协议监听端口、安全加密套件及中继路由。</div>
+      const pages = {
+        base: {
+          title: '基础系统参数配置',
+          desc: '设置系统标识、默认时区和全局数据保留策略。',
+          content: `
+            <div style="max-width: 720px;">
+              <div class="form-group">
+                <label>系统名称</label>
+                <input type="text" class="form-control" value="Smail 企业邮件系统" />
+              </div>
+              <div class="form-group">
+                <label>主邮件域名</label>
+                <input type="text" class="form-control" value="example.com" />
+              </div>
+              <div class="form-group">
+                <label>默认时区</label>
+                <select class="form-control">
+                  <option selected>Asia/Shanghai (UTC+08:00)</option>
+                  <option>UTC (UTC+00:00)</option>
+                  <option>America/Los_Angeles (UTC-08:00)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>操作日志保留时间</label>
+                <select class="form-control">
+                  <option>30 天</option>
+                  <option selected>180 天</option>
+                  <option>365 天</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="saveConfigSection('base')">保存基础配置</button>
+              <span id="configSaveStatus" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
             </div>
-            
-          </div>
-
-          ${sub === 'ssl' ? `
-            <div style="max-width: 600px;">
+          `
+        },
+        mail: {
+          title: '核心邮件协议服务配置 (IMAP / SMTP)',
+          desc: '分别配置收信、发信服务的监听端口和传输加密策略。',
+          content: `
+            <div style="max-width: 720px;">
+              <div class="form-group">
+                <label>系统监听 IP</label>
+                <input type="text" class="form-control" value="0.0.0.0" />
+              </div>
+              <div class="form-group">
+                <label>IMAP 端口</label>
+                <input type="text" class="form-control" value="143" />
+              </div>
+              <div class="form-group">
+                <label>IMAP SSL 端口</label>
+                <input type="text" class="form-control" value="993" />
+              </div>
+              <div class="form-group">
+                <label>SMTP 端口</label>
+                <input type="text" class="form-control" value="25, 465, 587" />
+              </div>
+              <div class="form-group">
+                <label>传输加密策略</label>
+                <select class="form-control">
+                  <option selected>优先 TLS，兼容 STARTTLS</option>
+                  <option>强制 TLS，拒绝明文连接</option>
+                  <option>仅允许内网明文连接</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="saveConfigSection('mail')">保存邮件服务配置</button>
+              <span id="configSaveStatus" class="section-desc" style="display: inline-block; margin-left: 12px;"></span>
+            </div>
+          `
+        },
+        relay: {
+          title: '公网 SMTP 邮件中继配置',
+          desc: '配置外部 SMTP 中继节点，用于高信誉投递和大批量外发邮件。',
+          content: `
+            <div style="max-width: 720px;">
+              <div class="form-group">
+                <label>中继状态</label>
+                <select class="form-control">
+                  <option selected>已启用</option>
+                  <option>已停用</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>SMTP 中继主机</label>
+                <input type="text" class="form-control" value="smtp.relay.example.com" />
+              </div>
+              <div class="form-group">
+                <label>中继端口</label>
+                <select class="form-control">
+                  <option>25</option>
+                  <option selected>465 (SSL)</option>
+                  <option>587 (STARTTLS)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>认证账号</label>
+                <input type="text" class="form-control" value="relay@example.com" />
+              </div>
+              <div class="form-group">
+                <label>认证密钥</label>
+                <input type="password" class="form-control" value="relay-secret" />
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="btn btn-outline" onclick="testRelayConnection()">测试中继连接</button>
+                <button class="btn btn-primary" onclick="saveConfigSection('relay')">保存中继配置</button>
+              </div>
+              <div id="relayTestStatus" class="section-desc" style="margin-top: 10px;"></div>
+            </div>
+          `
+        },
+        ssl: {
+          title: 'SSL 证书与 TLS 加密管理',
+          desc: '查看当前证书状态、配置覆盖域名并执行证书续期。',
+          content: `
+            <div style="max-width: 720px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 16px; background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 8px;">
+                <div><strong style="color: #047857;">当前证书有效</strong><div class="section-desc" style="margin-top: 2px;">mail.example.com · 有效期至 2027-01-26</div></div>
+                <span class="badge badge-success">TLS 1.3 正常</span>
+              </div>
               <div class="form-group">
                 <label>SSL 证书模式</label>
                 <select class="form-control">
@@ -3478,35 +3577,81 @@
                   <option>关闭</option>
                 </select>
               </div>
-              <button class="btn btn-primary" onclick="alert('SSL 配置已保存，证书就绪！')">保存 SSL 设置</button>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="btn btn-outline" onclick="renewCertificate()">立即检查续期</button>
+                <button class="btn btn-primary" onclick="saveConfigSection('ssl')">保存 SSL 设置</button>
+              </div>
+              <div id="sslCertificateStatus" class="section-desc" style="margin-top: 10px;"></div>
             </div>
-          ` : sub === 'restart' ? `
-            <div style="max-width: 540px;">
-              <p class="section-desc" style="margin-bottom: 16px;">执行服务热重载 (Reload) 不会中断正在传输的会话；完全重启 (Restart) 将释放所有监听连接。</p>
+          `
+        },
+        restart: {
+          title: '系统服务重启与维护工具',
+          desc: '查看服务运行状态并执行平滑热重载或完整重启。',
+          content: `
+            <div style="max-width: 720px;">
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px;">
+                <div style="padding: 14px; background: #fff; border: 1px solid var(--pm-border-color); border-radius: 8px;"><div class="section-desc">主服务</div><strong style="color: #059669;">运行中</strong></div>
+                <div style="padding: 14px; background: #fff; border: 1px solid var(--pm-border-color); border-radius: 8px;"><div class="section-desc">IMAP</div><strong style="color: #059669;">监听 993</strong></div>
+                <div style="padding: 14px; background: #fff; border: 1px solid var(--pm-border-color); border-radius: 8px;"><div class="section-desc">SMTP</div><strong style="color: #059669;">监听 465</strong></div>
+              </div>
+              <p class="section-desc" style="margin-bottom: 16px;">平滑热重载不会中断现有会话；完整重启会短暂中断所有邮件连接，请在维护窗口执行。</p>
               <div style="display: flex; gap: 12px;">
-                <button class="btn btn-primary" onclick="alert('Smail 服务配置已平滑重载！')">平滑热重载 (Reload)</button>
-                <button class="btn btn-danger" onclick="alert('Smail 后台主服务已重启')">完全重启服务 (Restart)</button>
+                <button class="btn btn-primary" onclick="runServiceAction('reload')">平滑热重载</button>
+                <button class="btn btn-danger" onclick="runServiceAction('restart')">完全重启服务</button>
               </div>
+              <div id="serviceOperationStatus" class="section-desc" style="margin-top: 12px;"></div>
             </div>
-          ` : `
-            <div style="max-width: 600px;">
-              <div class="form-group">
-                <label>主邮件域名 (Primary Domain)</label>
-                <input type="text" class="form-control" value="example.com" />
-              </div>
-              <div class="form-group">
-                <label>系统监听 IP</label>
-                <input type="text" class="form-control" value="0.0.0.0" />
-              </div>
-              <div class="form-group">
-                <label>SMTP 监听端口</label>
-                <input type="text" class="form-control" value="25, 465, 587" />
-              </div>
-              <button class="btn btn-primary" onclick="alert('基础配置保存成功')">保存配置</button>
+          `
+        }
+      };
+      const page = pages[sub] || pages.base;
+      container.innerHTML = `
+        <div class="section-card">
+          <div class="section-card-header">
+            <div>
+              <div class="section-title">⚙️ ${page.title}</div>
+              <div class="section-desc">${page.desc}</div>
             </div>
-          `}
+          </div>
+          ${page.content}
         </div>
       `;
+    }
+
+    function saveConfigSection(section) {
+      const labels = { base: '基础配置', mail: '邮件服务配置', relay: '中继配置', ssl: 'SSL 配置' };
+      const status = document.getElementById('configSaveStatus');
+      if (status) {
+        status.textContent = `${labels[section] || '配置'}已保存`;
+        status.style.color = '#059669';
+      }
+    }
+
+    function testRelayConnection() {
+      const status = document.getElementById('relayTestStatus');
+      if (status) {
+        status.textContent = '连接测试通过：SMTP 中继握手正常，延迟 86ms。';
+        status.style.color = '#059669';
+      }
+    }
+
+    function renewCertificate() {
+      const status = document.getElementById('sslCertificateStatus');
+      if (status) {
+        status.textContent = '检查完成：当前证书暂不需要续期，将在到期前 30 天自动执行。';
+        status.style.color = '#059669';
+      }
+    }
+
+    function runServiceAction(action) {
+      const status = document.getElementById('serviceOperationStatus');
+      if (status) {
+        status.textContent = action === 'reload'
+          ? '平滑热重载已提交，现有邮件连接保持不变。'
+          : '服务重启指令已提交，系统将在维护窗口重新启动服务。';
+        status.style.color = action === 'reload' ? '#059669' : '#d97706';
+      }
     }
 
     // 模态弹窗关闭函数
