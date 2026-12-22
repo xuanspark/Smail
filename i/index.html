@@ -1737,7 +1737,7 @@
       </div>
     </aside>
 
-    <!-- 2. 主页面背景视图（模拟真实邮箱收件箱 + 小组件快速看板） -->
+    <!-- 2. 主页面背景视图（模拟真实邮箱收件箱） -->
     <main class="main-workspace">
       <div class="workspace-topbar">
         <div>
@@ -1747,54 +1747,6 @@
         <div style="display: flex; gap: 10px;">
           <button class="btn btn-outline btn-sm" onclick="toggleDrawer(true)">⚙️ 打开系统设置</button>
           <button class="btn btn-primary btn-sm" onclick="alert('新建写信页面')">✏️ 写邮件</button>
-        </div>
-      </div>
-
-      <!-- 顶部小组件监控看板（实时响应小组件设置中心的开关） -->
-      <div class="widgets-board" id="mainDashboardWidgets">
-        <!-- 小组件 1：存储配额 -->
-        <div class="widget-preview-card" id="widget-storage">
-          <div class="widget-header">
-            <span class="widget-title">💾 存储空间配额</span>
-            <span class="badge badge-success">正常 (24%)</span>
-          </div>
-          <div class="widget-value">2.4 / 10 GB</div>
-          <div class="widget-subtext">系统剩余可用容量约 7.6 GB</div>
-          <div style="height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 4px;">
-            <div style="width: 24%; height: 100%; background: #2563eb;"></div>
-          </div>
-        </div>
-
-        <!-- 小组件 2：实时邮件吞吐速率 -->
-        <div class="widget-preview-card" id="widget-throughput">
-          <div class="widget-header">
-            <span class="widget-title">⚡ 邮件吞吐速率</span>
-            <span class="badge badge-primary">实时</span>
-          </div>
-          <div class="widget-value">128 封 / 分钟</div>
-          <div class="widget-subtext">今日累计收发信 4,920 封，无排队积压</div>
-        </div>
-
-        <!-- 小组件 3：安全拦截告警 -->
-        <div class="widget-preview-card" id="widget-security-events">
-          <div class="widget-header">
-            <span class="widget-title">🛡️ 安全防御拦截</span>
-            <span class="badge badge-warning">2 次阻断</span>
-          </div>
-          <div class="widget-value">48 次</div>
-          <div class="widget-subtext">近 24 小时已自动拦截 48 封可疑仿冒钓鱼邮件</div>
-        </div>
-
-        <!-- 小组件 4：常用快捷便签 -->
-        <div class="widget-preview-card" id="widget-quick-notes">
-          <div class="widget-header">
-            <span class="widget-title">📌 运维快捷备忘</span>
-            <span style="font-size: 11px; color: var(--pm-text-muted);">自动同步</span>
-          </div>
-          <div style="font-size: 13px; color: var(--pm-text-secondary); line-height: 1.4;">
-            · 周三晚 23:00 执行数据库热备份<br>
-            · 外部安全邮箱域名已通过 SPF/DKIM 校验
-          </div>
         </div>
       </div>
 
