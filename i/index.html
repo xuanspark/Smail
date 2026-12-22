@@ -1636,6 +1636,19 @@
         flex-direction: column;
       }
     }
+
+    /* 全屏设置必须脱离抽屉宽度约束，直接覆盖当前页面视口。 */
+    .settings-drawer.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      z-index: 1;
+    }
   </style>
 </head>
 
