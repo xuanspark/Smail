@@ -1121,8 +1121,9 @@
     }
 
     .settings-drawer {
-      width: min(72vw, 1180px);
-      min-width: 760px;
+      width: min(82vw, 1440px);
+      min-width: 860px;
+      max-width: 1440px;
     }
 
     .settings-drawer-header {
@@ -1814,7 +1815,7 @@
 
     <!-- 3. 设置抽屉（Settings Drawer - 遵循 ui-test 架构） -->
     <div class="drawer-overlay is-hidden" id="settingsDrawerOverlay">
-      <div class="settings-drawer is-fullscreen" id="settingsDrawer">
+      <div class="settings-drawer" id="settingsDrawer">
         <!-- 抽屉顶栏 -->
         <div class="settings-drawer-header">
           <div class="settings-heading-group">
@@ -1827,7 +1828,6 @@
             </div>
           </div>
           <div class="header-actions">
-            <button class="action-icon-btn" title="全屏 / 还原" onclick="toggleFullscreen()">⛶</button>
             <button class="action-icon-btn" title="关闭设置抽屉" onclick="toggleDrawer(false)">✕</button>
           </div>
         </div>
@@ -1902,7 +1902,6 @@
     // ==========================================================================
     const state = {
       isDrawerOpen: false,
-      isFullscreen: true,
       activeGroup: 'security',
       activeSub: 'profile',
       
@@ -2178,17 +2177,6 @@
         overlay.classList.add('is-hidden');
         drawer.style.transform = 'translateX(100%)';
       }
-    }
-
-    function toggleFullscreen() {
-      state.isFullscreen = !state.isFullscreen;
-      const drawer = document.getElementById('settingsDrawer');
-      if (state.isFullscreen) {
-        drawer.classList.add('is-fullscreen');
-      } else {
-        drawer.classList.remove('is-fullscreen');
-      }
-      drawer.style.transform = state.isDrawerOpen ? 'translateX(0)' : 'translateX(100%)';
     }
 
     function switchFolder(folder, el) {
