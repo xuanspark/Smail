@@ -1405,6 +1405,75 @@
       line-height: 1.5;
     }
 
+    .totp-action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .totp-code-input {
+      flex: 0 0 180px;
+      width: 180px !important;
+    }
+
+    .totp-action-button {
+      flex: 0 0 auto;
+      min-width: 188px;
+      white-space: nowrap;
+    }
+
+    .compact-settings-table-container {
+      overflow-x: hidden;
+    }
+
+    .compact-settings-table {
+      width: 100%;
+      min-width: 0 !important;
+      table-layout: fixed;
+    }
+
+    .compact-settings-table thead th,
+    .compact-settings-table tbody td {
+      padding: 9px 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .compact-settings-table thead th {
+      line-height: 1.25;
+    }
+
+    .compact-settings-table .table-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .compact-settings-table .table-actions .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .client-table th:nth-child(1) { width: 24%; }
+    .client-table th:nth-child(2) { width: 16%; }
+    .client-table th:nth-child(3) { width: 18%; }
+    .client-table th:nth-child(4) { width: 17%; }
+    .client-table th:nth-child(5) { width: 13%; }
+    .client-table th:nth-child(6) { width: 12%; }
+
+    .notification-table th:nth-child(1) { width: 22%; }
+    .notification-table th:nth-child(2) { width: 17%; }
+    .notification-table th:nth-child(3) { width: 18%; }
+    .notification-table th:nth-child(4) { width: 14%; }
+    .notification-table th:nth-child(5) { width: 17%; }
+    .notification-table th:nth-child(6) { width: 12%; }
+
     .security-email-layout {
       display: grid;
       grid-template-columns: minmax(260px, 1fr) auto;
@@ -1558,6 +1627,10 @@
         flex: 1;
       }
 
+      .totp-action-button {
+        min-width: 188px;
+      }
+
       .user-directory-toolbar {
         align-items: flex-start;
         flex-direction: column;
@@ -1646,7 +1719,7 @@
             <span>⚙️</span>
             <span>系统设置</span>
           </div>
-          <span class="app-version-badge">V2.14.1</span>
+          <span class="app-version-badge">V2.14.2</span>
         </button>
       </div>
     </aside>
@@ -2388,9 +2461,9 @@
                 </div>
                 <div class="form-group">
                   <label>输入手机 Authenticator 上的 6 位实时验证码以完成校验</label>
-                  <div style="display: flex; gap: 10px;">
-                    <input type="text" class="form-control" value="" inputmode="numeric" autocomplete="one-time-code" style="width: 200px;" maxlength="6" aria-label="6 位纯数字验证码" />
-                    <button class="btn btn-primary" onclick="alert('TOTP 验证通过并已激活')">验证并激活两步认证</button>
+                  <div class="totp-action-row">
+                    <input type="text" class="form-control totp-code-input" value="" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6 位纯数字验证码" />
+                    <button class="btn btn-primary totp-action-button" onclick="alert('TOTP 验证通过并已激活')">验证并激活两步认证</button>
                   </div>
                   <div class="settings-field-hint">验证码不会保存到页面，输入后仅用于本次激活校验。</div>
                 </div>
@@ -2418,8 +2491,8 @@
             </div>
           </div>
 
-          <div class="table-container">
-            <table>
+          <div class="table-container compact-settings-table-container">
+            <table class="compact-settings-table client-table">
               <thead>
                 <tr>
                   <th>已配设备 / 客户端标识</th>
@@ -2434,13 +2507,15 @@
                 ${state.clients.map(c => `
                   <tr>
                     <td><strong>${c.name}</strong></td>
-                    <td><span style="font-family: monospace; color: #2563eb; background: #eff6ff; padding: 2px 6px; border-radius: 4px;">${c.code}</span></td>
+                    <td title="${c.code}"><span style="font-family: monospace; color: #2563eb; background: #eff6ff; padding: 2px 6px; border-radius: 4px;">${c.code.length > 14 ? c.code.slice(0, 14) + '…' : c.code}</span></td>
                     <td>${c.time}</td>
                     <td>${c.last_used}</td>
                     <td>${c.ip}</td>
                     <td style="text-align: right;">
+                      <div class="table-actions">
                       <button class="btn btn-outline btn-sm" onclick="alert('查看客户端连接参数')">详情</button>
                       <button class="btn btn-danger btn-sm" onclick="revokeClient(${c.id})">吊销</button>
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
@@ -2534,8 +2609,8 @@
             <button class="btn ${state.notifTab === 'pending' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchNotifTab('pending')">待配置 / 授权 (${state.notifAccounts.filter(x => x.status === 'pending').length})</button>
           </div>
 
-          <div class="table-container">
-            <table>
+          <div class="table-container compact-settings-table-container">
+            <table class="compact-settings-table notification-table">
               <thead>
                 <tr>
                   <th>发信通知账号</th>
@@ -2559,10 +2634,12 @@
                     </td>
                     <td>${acc.time}</td>
                     <td style="text-align: right;">
+                      <div class="table-actions">
                       ${acc.status === 'configured'
                         ? `<button class="btn btn-outline btn-sm" onclick="openEditNotifAccountModal(${acc.id})">修改凭据</button>
                            <button class="btn btn-danger btn-sm" onclick="removeNotifAccount(${acc.id})">移除</button>`
                         : `<button class="btn btn-primary btn-sm" onclick="openEditNotifAccountModal(${acc.id})">立即配置</button>`}
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
