@@ -1179,6 +1179,234 @@
         max-width: 188px;
       }
     }
+
+    /* 系统设置页优化：保留原有分类和渲染逻辑 */
+    .settings-drawer {
+      background: #f4f7fb;
+    }
+
+    .settings-drawer-header {
+      height: 64px;
+      padding: 0 22px;
+      background: #ffffff;
+      border-bottom-color: #d9e2ec;
+    }
+
+    .settings-heading-group {
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .settings-main-title {
+      font-size: 16px;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .settings-breadcrumb {
+      gap: 7px;
+      min-width: 0;
+      font-size: 12px;
+    }
+
+    .breadcrumb-active {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      gap: 7px;
+    }
+
+    .action-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-color: #d8e1eb;
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .settings-drawer-body {
+      height: calc(100vh - 64px);
+    }
+
+    .settings-content-viewport {
+      padding: 24px 28px 56px;
+      background: #f4f7fb;
+    }
+
+    .settings-content-viewport > .section-card {
+      width: min(100%, 900px);
+      margin: 0 auto 16px;
+      padding: 22px 24px;
+      border-color: #dbe3ed;
+      border-radius: 11px;
+      box-shadow: 0 5px 18px rgba(35, 58, 85, .055);
+    }
+
+    .settings-content-viewport .section-card-header {
+      align-items: flex-start;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom-color: #e6ebf2;
+    }
+
+    .settings-content-viewport .section-title {
+      gap: 8px;
+      font-size: 15px;
+      letter-spacing: -.01em;
+    }
+
+    .settings-content-viewport .section-desc {
+      max-width: 650px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .settings-content-viewport .form-group {
+      display: grid;
+      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      min-height: 52px;
+      margin-bottom: 0;
+      padding: 9px 0;
+      border-bottom: 1px solid #edf1f5;
+    }
+
+    .settings-content-viewport .form-group:last-of-type {
+      border-bottom: 0;
+    }
+
+    .settings-content-viewport .form-group label {
+      margin-bottom: 0;
+      color: #3b4a60;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .settings-content-viewport .form-control {
+      min-width: 0;
+      height: 36px;
+      border-color: #d8e1eb;
+      border-radius: 7px;
+      background: #fbfcfe;
+      font-size: 13px;
+    }
+
+    .settings-content-viewport .form-control:focus {
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+    }
+
+    .settings-content-viewport .form-group + .btn {
+      margin-top: 16px;
+    }
+
+    .settings-content-viewport .table-container {
+      border-color: #dbe3ed;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .settings-content-viewport table {
+      min-width: 720px;
+    }
+
+    .settings-content-viewport thead th {
+      padding: 10px 13px;
+      background: #f6f8fb;
+      color: #526174;
+      font-size: 12px;
+      border-bottom-color: #dbe3ed;
+    }
+
+    .settings-content-viewport tbody td {
+      padding: 11px 13px;
+      font-size: 12px;
+      border-bottom-color: #edf1f5;
+    }
+
+    .settings-content-viewport tbody tr:hover {
+      background: #f7faff;
+    }
+
+    .settings-drawer-nav {
+      width: 224px;
+      min-width: 224px;
+      max-width: 224px;
+      background: #fbfcfe;
+      border-left-color: #d9e2ec;
+    }
+
+    .settings-nav-header {
+      min-height: 48px;
+      padding: 16px 15px 10px;
+      border-bottom-color: #e1e7ef;
+      color: #8491a3;
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+
+    .settings-nav-tree {
+      padding: 10px 9px 28px;
+      gap: 2px;
+    }
+
+    .nav-single-item,
+    .nav-group-header {
+      min-height: 35px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .nav-single-item.is-active,
+    .nav-group-header.is-expanded {
+      background: #eaf2ff;
+      color: #165cc7;
+    }
+
+    .nav-sub-list {
+      gap: 1px;
+      padding: 2px 0 5px 23px;
+    }
+
+    .nav-sub-item {
+      min-height: 31px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    .nav-sub-item.is-active {
+      background: #edf4ff;
+      color: #165cc7;
+      font-weight: 600;
+    }
+
+    .settings-content-viewport .btn {
+      border-radius: 7px;
+      box-shadow: none;
+    }
+
+    @media (max-width: 900px) {
+      .settings-content-viewport {
+        padding: 18px 16px 40px;
+      }
+
+      .settings-content-viewport > .section-card {
+        padding: 18px 16px;
+      }
+
+      .settings-content-viewport .form-group {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 0;
+      }
+    }
   </style>
 </head>
 
