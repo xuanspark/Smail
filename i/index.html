@@ -1648,6 +1648,13 @@
       margin: 0;
       border-radius: 0;
       z-index: 1;
+      transform: translateX(0);
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.82), -10px 0 35px rgba(15, 23, 42, 0.16);
+    }
+
+    .drawer-overlay.is-hidden .settings-drawer.is-fullscreen {
+      transform: translateX(100%);
     }
   </style>
 </head>
@@ -1785,7 +1792,7 @@
 
     <!-- 3. 设置抽屉（Settings Drawer - 遵循 ui-test 架构） -->
     <div class="drawer-overlay is-hidden" id="settingsDrawerOverlay">
-      <div class="settings-drawer" id="settingsDrawer">
+      <div class="settings-drawer is-fullscreen" id="settingsDrawer">
         <!-- 抽屉顶栏 -->
         <div class="settings-drawer-header">
           <div class="settings-heading-group">
@@ -1872,8 +1879,8 @@
     // 状态管理与选定方案矩阵
     // ==========================================================================
     const state = {
-      isDrawerOpen: true,
-      isFullscreen: false,
+      isDrawerOpen: false,
+      isFullscreen: true,
       activeGroup: 'security',
       activeSub: 'profile',
       
@@ -2141,10 +2148,13 @@
     function toggleDrawer(open) {
       state.isDrawerOpen = open !== undefined ? open : !state.isDrawerOpen;
       const overlay = document.getElementById('settingsDrawerOverlay');
+      const drawer = document.getElementById('settingsDrawer');
       if (state.isDrawerOpen) {
         overlay.classList.remove('is-hidden');
+        drawer.style.transform = 'translateX(0)';
       } else {
         overlay.classList.add('is-hidden');
+        drawer.style.transform = 'translateX(100%)';
       }
     }
 
@@ -2156,6 +2166,7 @@
       } else {
         drawer.classList.remove('is-fullscreen');
       }
+      drawer.style.transform = state.isDrawerOpen ? 'translateX(0)' : 'translateX(100%)';
     }
 
     function switchFolder(folder, el) {
