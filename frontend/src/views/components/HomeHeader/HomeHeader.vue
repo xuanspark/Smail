@@ -20,7 +20,7 @@
   <!-- 设置抽屉：主内容视口在左，系统设置分类导航固定在右 -->
   <el-drawer
     v-model="globalStatus.settingsDrawerVisible"
-    :size="isMobile ? '100%' : '76%'"
+    :size="isMobile ? '100%' : '68vw'"
     :title="lang.settings"
     :class="['settings-drawer', isMobile ? 'settings-drawer-mobile' : 'settings-drawer-desktop']"
     :with-header="true"
@@ -38,19 +38,10 @@
             {{ activeSubLabel }}
           </template>
         </span>
-        <button
-          type="button"
-          class="settings-fullscreen-btn"
-          :aria-label="isFullscreen ? '还原设置窗口' : '全屏显示设置窗口'"
-          :title="isFullscreen ? '还原' : '全屏'"
-          @click="toggleFullscreen"
-        >
-          {{ isFullscreen ? '⤡' : '⛶' }}
-        </button>
       </div>
     </template>
 
-    <div class="settings-drawer-layout" :class="{ 'is-fullscreen': isFullscreen }">
+    <div class="settings-drawer-layout">
       <!-- 主设置内容区 -->
       <div class="settings-content-viewport custom-scrollbar">
         <keep-alive>
@@ -80,14 +71,12 @@ import SettingsNav from '../SettingsNav/SettingsNav.vue'
 const {
   globalStatus,
   isMobile,
-  isFullscreen,
   lang,
   activeSettings,
   activeSubLabel,
   closeSettings,
   setSettingsPage,
   handleSettingsNavigate,
-  toggleFullscreen
 } = usePage()
 </script>
 

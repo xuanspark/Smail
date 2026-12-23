@@ -1,6 +1,6 @@
 ﻿import {EpMenu} from "vue-icons-plus/ep";
 
-import {computed, nextTick, ref, onMounted, onUnmounted, defineAsyncComponent} from 'vue'
+import {computed, nextTick, ref, defineAsyncComponent} from 'vue'
 import SettingsPageStatus from '../SettingsPageStatus/SettingsPageStatus.vue'
 
 import lang from '../../../i18n/i18n';
@@ -52,26 +52,6 @@ export function usePage() {
   const userInfos = globalStatus.userInfos;
 
   const isMobile = ref(window.innerWidth <= 768);
-  const isFullscreen = ref(false);
-
-  const handleResize = () => {
-    isMobile.value = window.innerWidth <= 768;
-    if (!isMobile.value) return;
-    isFullscreen.value = false;
-  };
-
-  const toggleFullscreen = () => {
-    if (isMobile.value) return;
-    isFullscreen.value = !isFullscreen.value;
-  };
-
-  onMounted(() => {
-    window.addEventListener('resize', handleResize);
-  });
-
-  onUnmounted(() => {
-    window.removeEventListener('resize', handleResize);
-  });
 
   const visibleGroup = group => {
     if (globalStatus.userInfos?.securitySetupRequired && group.key !== 'security') return false
@@ -144,8 +124,6 @@ export function usePage() {
   return {
     EpMenu,
     ref,
-    onMounted,
-    onUnmounted,
     SecuritySettings,
     ThirdPartyAuthorization,
     ConfigSettings,
@@ -159,9 +137,6 @@ export function usePage() {
     globalStatus,
     userInfos,
     isMobile,
-    isFullscreen,
-    handleResize,
-    toggleFullscreen,
     settingsMenu,
     activeSettings,
     activeSubLabel,

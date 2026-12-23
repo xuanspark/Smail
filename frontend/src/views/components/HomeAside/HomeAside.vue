@@ -21,12 +21,26 @@
     </div>
     
     <div class="menu-container">
+      <div class="menu-section-title">邮件文件夹</div>
       <el-menu
         :default-active="activeGroup"
         class="sidebar-menu"
         @select="handleMenuSelect"
       >
-        <el-menu-item v-for="item in data" :key="item.tag" :index="item.tag">
+        <el-menu-item v-for="item in mailGroups" :key="item.tag" :index="item.tag">
+          <el-icon><component :is="folderIcon(item)" /></el-icon>
+          <span class="menu-label">{{ item.label }}</span>
+        </el-menu-item>
+      </el-menu>
+      <div v-if="smartGroups.length" class="menu-section-title menu-section-title-spaced">智能分组</div>
+      <el-menu
+        v-if="smartGroups.length"
+        :default-active="activeGroup"
+        class="sidebar-menu"
+        @select="handleMenuSelect"
+      >
+        <el-menu-item v-for="item in smartGroups" :key="item.tag" :index="item.tag">
+          <el-icon><component :is="folderIcon(item)" /></el-icon>
           <span class="menu-label">{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
@@ -57,7 +71,7 @@
           <el-icon><Setting /></el-icon>
           <span class="settings-label">{{ lang.settings }}</span>
         </div>
-        <span class="app-version-badge">V2.14.0</span>
+        <span class="app-version-badge">V2.15.0</span>
       </button>
     </div>
   </div>
@@ -73,6 +87,9 @@ const {
   activeGroup,
   handleMenuSelect,
   data,
+  mailGroups,
+  smartGroups,
+  folderIcon,
   isLogin,
   currentAccount,
   currentRole,

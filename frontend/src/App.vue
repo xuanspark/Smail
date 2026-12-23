@@ -64,14 +64,15 @@ watch(
 
 <style scoped>
 #aside {
-  width: 264px;
-  min-width: 264px;
-  max-width: 264px;
-  margin: 16px 0 16px 16px;
+  width: 250px;
+  min-width: 250px;
+  max-width: 250px;
+  margin: 0;
   background: var(--pm-bg-sidebar);
-  border: 1px solid var(--pm-border-color);
-  border-radius: var(--pm-radius-xl);
-  box-shadow: var(--pm-shadow-sm);
+  border: 0;
+  border-right: 1px solid var(--pm-border-color);
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -80,9 +81,10 @@ watch(
   max-width: 100%;
   min-width: 0;
   height: 100%;
-  padding: 16px;
+  padding: 24px;
   box-sizing: border-box;
   overflow: hidden;
+  background: #f1f5f9;
 }
 
 #body.full-bleed {

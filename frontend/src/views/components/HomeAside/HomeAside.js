@@ -9,7 +9,18 @@ import lang from "../../../i18n/i18n";
 
 import { http } from "@/utils/axios";
 
-import { Setting, SwitchButton } from "@element-plus/icons-vue";
+import {
+  CollectionTag,
+  Delete,
+  EditPen,
+  FolderOpened,
+  Message,
+  Promotion,
+  Setting,
+  Star,
+  SwitchButton,
+  Warning
+} from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 
 import { useGlobalStatusStore } from "../../../stores/useGlobalStatusStore";
@@ -47,6 +58,21 @@ export function usePage() {
   const router = useRouter();
   
   const data = ref([]);
+
+  const mailGroups = computed(() => data.value.slice(0, 5));
+  const smartGroups = computed(() => data.value.slice(5));
+
+  const folderIcon = item => {
+    const label = String(item?.label || '');
+    if (label.includes('收件')) return Message;
+    if (label.includes('发件') || label.includes('已发送')) return Promotion;
+    if (label.includes('草稿')) return EditPen;
+    if (label.includes('垃圾')) return Warning;
+    if (label.includes('删除')) return Delete;
+    if (label.includes('星标') || label.includes('重要')) return Star;
+    if (item?.children?.length) return FolderOpened;
+    return CollectionTag;
+  };
   
   const { keyword: searchQuery } = storeToRefs(groupStore);
   const submitSearch = () => {
@@ -118,6 +144,9 @@ export function usePage() {
     logout,
     router,
     data,
+    mailGroups,
+    smartGroups,
+    folderIcon,
     searchQuery,
     submitSearch,
     activeGroup,

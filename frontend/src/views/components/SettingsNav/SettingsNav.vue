@@ -28,8 +28,8 @@
             role="button"
             tabindex="0"
             :aria-expanded="group.expanded"
-            @click="toggleGroup(group.id)"
-            @keyup.enter="toggleGroup(group.id)"
+            @click="handleGroupClick(group)"
+            @keyup.enter="handleGroupClick(group)"
           >
             <div class="header-left">
               <el-icon class="group-arrow" :class="{ 'arrow-down': group.expanded }">

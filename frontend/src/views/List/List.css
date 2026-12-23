@@ -1,32 +1,29 @@
 .list-view-container {
   display: flex;
   flex-direction: column;
-  /* 【修复核心】让其优先贴合父元素高度，保底视口高度 */
   height: 100%;
-  min-height: 100vh;
-  background: var(--pm-surface-glass);
-  border: 1px solid var(--pm-glass-border);
-  border-radius: var(--pm-radius-xl);
-  box-shadow: var(--pm-shadow-md);
-  backdrop-filter: blur(16px);
-  padding: 18px;
+  min-height: 0;
+  gap: 20px;
   overflow: hidden;
   animation: pm-rise-in 0.36s var(--pm-ease-out);
 }
 
-.list-header {
+.workspace-topbar {
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-  gap: 12px;
+  min-height: 62px;
+  padding: 14px 20px;
+  border: 1px solid var(--pm-border-color);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-surface-glass);
+  backdrop-filter: blur(12px);
 }
 
-.header-title h2 {
-  font-size: 30px;
-  font-weight: 600;
+.header-title h1 {
+  font-size: 20px;
+  font-weight: 700;
   color: var(--pm-text-primary);
   margin: 0;
   letter-spacing: -0.02em;
@@ -76,9 +73,8 @@
 }
 
 .compose-btn {
-  border-radius: 999px;
+  border-radius: var(--pm-radius-sm);
   font-weight: 600;
-  margin-left: 8px;
   padding-inline: 16px;
   box-shadow: 0 8px 16px rgba(0, 113, 227, 0.2);
   transition: transform 0.2s var(--pm-ease-out), box-shadow 0.2s var(--pm-ease-out);
@@ -89,14 +85,40 @@
   box-shadow: 0 14px 24px rgba(0, 113, 227, 0.24);
 }
 
+.mail-list-card {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--pm-surface-solid);
+  border: 1px solid var(--pm-border-color);
+  border-radius: var(--pm-radius-md);
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.mail-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--pm-border-color);
+}
+
+.mail-list-title {
+  color: var(--pm-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .list-content {
   min-height: 0;
   flex: 1;
   overflow: hidden;
-  background: var(--pm-surface-glass);
-  border-radius: var(--pm-radius-lg);
-  border: 1px solid var(--pm-border-color);
-  box-shadow: inset 0 1px 0 var(--pm-glass-border);
+  background: transparent;
 }
 
 .modern-mail-table {
@@ -206,15 +228,18 @@
 
 @media (max-width: 768px) {
   .list-view-container {
-    /* 【修复核心】移动端强制计算高度，减去顶部 Mobile Header 高度 (通常约为 56px)，使用 dvh 避免滚动遮挡 */
-    height: calc(100dvh - 56px);
-    min-height: auto;
-    padding: 12px; /* 移动端适当减小 padding，留出更多可视空间 */
+    height: 100%;
+    min-height: 0;
+    gap: 12px;
   }
 
-  .list-header {
+  .workspace-topbar {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .mail-list-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
   .header-actions {
     width: 100%;

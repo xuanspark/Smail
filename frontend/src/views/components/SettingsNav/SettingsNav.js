@@ -66,8 +66,8 @@ export const SETTINGS_GROUPS = [
     capability: 'config.read',
     children: [
       { id: 'base', label: '基础配置', section: 'base' },
-      { id: 'mail', label: '邮件配置', section: 'mail' },
-      { id: 'relay', label: 'STMP 中继配置', section: 'relay' },
+      { id: 'mail', label: '邮件服务配置', section: 'mail' },
+      { id: 'relay', label: 'SMTP 中继配置', section: 'relay' },
       { id: 'ssl', label: 'SSL 配置', section: 'ssl' },
       { id: 'migration', label: '数据库迁移', section: 'migration' },
       { id: 'backups', label: '备份与回滚', section: 'backups' },

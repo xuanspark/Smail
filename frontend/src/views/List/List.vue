@@ -1,10 +1,20 @@
 <template>
 <div class="list-view-container">
-    <div class="list-header">
+    <div class="workspace-topbar">
       <div class="header-title">
-        <h2>{{ groupStore.name }}</h2>
+        <h1>{{ groupStore.name }}</h1>
       </div>
-      <div class="header-actions">
+      <el-button type="primary" class="compose-btn" @click="router.push('/editer')">
+        <el-icon><EditPen /></el-icon> {{ lang.compose }}
+      </el-button>
+    </div>
+
+    <WorkspaceBoard />
+
+    <div class="mail-list-card">
+      <div class="mail-list-header">
+        <span class="mail-list-title">邮件列表</span>
+        <div class="header-actions">
         <div class="selection-actions">
           <el-button @click="selectAll" class="action-btn selection-btn" plain :disabled="data.length === 0">
             <el-icon><CircleCheck /></el-icon> {{ lang.select_all_btn }}
@@ -35,15 +45,10 @@
         <el-button @click="manualRefresh" class="action-btn refresh-btn" :loading="isRefreshing" plain>
           <el-icon><Refresh /></el-icon> {{ lang.refresh }}
         </el-button>
-        <el-button type="primary" class="compose-btn" @click="router.push('/editer')">
-          <el-icon><EditPen /></el-icon> {{ lang.compose }}
-        </el-button>
+        </div>
       </div>
-    </div>
 
-    <WorkspaceBoard />
-
-    <div class="list-content">
+      <div class="list-content">
       <el-table height="100%"
                 ref="taskTableDataRef"
                 :data="data"
@@ -121,6 +126,7 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
     </div>
 
     <div class="pagination-wrapper" v-if="totalPage > 0">
