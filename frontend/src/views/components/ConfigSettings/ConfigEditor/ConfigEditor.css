@@ -212,3 +212,15 @@
     padding-top: 4px;
   }
 }
+
+/* 基础配置内容较长，桌面抽屉减少卡片内边距，避免操作区被推到视口外。 */
+@media (min-width: 769px) {
+  .config-page[data-config-page="base"] .editor-panel {
+    padding: 12px;
+  }
+
+  .config-page[data-config-page="base"] .editor-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}

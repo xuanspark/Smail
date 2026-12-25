@@ -73,9 +73,37 @@
 }
 
 .config-form[data-form-section="base"] .form-group + .form-group {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--pm-border-color);
+}
+
+/* 基础配置字段较多，桌面抽屉使用紧凑间距，确保底部操作按钮保持可见。 */
+@container config-main (min-width: 441px) {
+  .config-form[data-form-section="base"] {
+    gap: 8px;
+  }
+
+  .config-form[data-form-section="base"] .form-grid {
+    gap: 8px 14px;
+  }
+
+  .config-form[data-form-section="base"] .form-group-heading {
+    margin-bottom: 6px;
+  }
+
+  .config-form[data-form-section="base"] :deep(.config-field) {
+    gap: 2px;
+  }
+
+  .config-form[data-form-section="base"] :deep(.field-label) {
+    line-height: 1.35;
+  }
+
+  .config-form[data-form-section="base"] :deep(.el-input__wrapper),
+  .config-form[data-form-section="base"] :deep(.el-select__wrapper) {
+    min-height: 38px;
+  }
 }
 
 @container config-main (min-width: 640px) {
