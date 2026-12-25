@@ -9,8 +9,6 @@
       </el-button>
     </div>
 
-    <WorkspaceBoard />
-
     <div class="mail-list-card">
       <div class="mail-list-header">
         <span class="mail-list-title">邮件列表</span>
@@ -154,8 +152,6 @@
 
 <script setup>
 import { usePage, CircleCheck, Switch, Delete, View, Folder, EpArrowDownBold, EditPen, Warning, Check, Refresh } from './List.js'
-import WorkspaceBoard from '../components/WorkspaceBoard/WorkspaceBoard.vue'
-
 const {
   taskTableDataRef,
   groupStore,
